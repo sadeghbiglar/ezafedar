@@ -5,35 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>مدیریت اضافه‌کار پرسنل</title>
 
-<!-- ===== فونت وزیر — تلاش اول لوکال، بعد CDN ===== -->
 <style>
   @font-face{
     font-family: 'Vazirmatn';
     src: url('Vazirmatn-Regular.woff2') format('woff2'),
-         url('Vazirmatn-Regular.woff') format('woff'),
          url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-Regular.woff2') format('woff2');
-    font-weight: 400;
-    font-display: swap;
+    font-weight: 400; font-display: swap;
   }
   @font-face{
     font-family: 'Vazirmatn';
     src: url('Vazirmatn-Bold.woff2') format('woff2'),
          url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-Bold.woff2') format('woff2');
-    font-weight: 700;
-    font-display: swap;
+    font-weight: 700; font-display: swap;
   }
 </style>
 
-<!-- ===== کتابخانه SheetJS — تلاش اول لوکال، بعد CDN ===== -->
 <script>
-  // اگر فایل لوکال موجود بود، از آن استفاده کن؛ وگرنه CDN
   (function(){
     function loadLocal(){
       return new Promise((resolve, reject) => {
         const s = document.createElement('script');
         s.src = 'xlsx.full.min.js';
-        s.onload = resolve;
-        s.onerror = reject;
+        s.onload = resolve; s.onerror = reject;
         document.head.appendChild(s);
       });
     }
@@ -41,14 +34,11 @@
       return new Promise((resolve, reject) => {
         const s = document.createElement('script');
         s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-        s.onload = resolve;
-        s.onerror = reject;
+        s.onload = resolve; s.onerror = reject;
         document.head.appendChild(s);
       });
     }
-    loadLocal().catch(() => loadCDN()).catch(() => {
-      console.error('SheetJS load failed — both local and CDN');
-    });
+    loadLocal().catch(() => loadCDN()).catch(() => console.error('SheetJS load failed'));
   })();
 </script>
 
@@ -66,109 +56,47 @@
   html, body{margin:0; padding:0; height:100%;}
   body{background:var(--bg); color:var(--text); overflow:hidden;}
 
-  /* ============ SIDEBAR ============ */
   .sidebar{
-    position:fixed; right:0; top:0; bottom:0;
-    width:var(--sidebar-w);
-    background:var(--sidebar-bg);
-    color:#cbd5e1;
-    display:flex; flex-direction:column;
-    z-index:100;
-    transition:transform .2s;
-    overflow-y:auto;
+    position:fixed; right:0; top:0; bottom:0; width:var(--sidebar-w);
+    background:var(--sidebar-bg); color:#cbd5e1;
+    display:flex; flex-direction:column; z-index:100;
+    transition:transform .2s; overflow-y:auto;
   }
-  .sidebar-brand{
-    padding:18px 16px;
-    border-bottom:1px solid #1e293b;
-    text-align:center;
-  }
-  .sidebar-brand h1{
-    margin:0; font-size:16px; color:#fff;
-    font-weight:700;
-  }
-  .sidebar-brand p{
-    margin:4px 0 0; font-size:11px; color:#94a3b8;
-  }
-  .sidebar-nav{
-    flex:1;
-    padding:10px 0;
-  }
+  .sidebar-brand{padding:18px 16px; border-bottom:1px solid #1e293b; text-align:center;}
+  .sidebar-brand h1{margin:0; font-size:16px; color:#fff; font-weight:700;}
+  .sidebar-brand p{margin:4px 0 0; font-size:11px; color:#94a3b8;}
+  .sidebar-nav{flex:1; padding:10px 0;}
   .nav-item{
-    display:flex; align-items:center; gap:10px;
-    padding:12px 18px;
-    color:#cbd5e1;
-    text-decoration:none;
-    font-size:13px; font-weight:600;
-    cursor:pointer;
-    border:none; background:transparent;
-    width:100%; text-align:right;
-    transition:.15s;
-    border-right:3px solid transparent;
+    display:flex; align-items:center; gap:10px; padding:12px 18px;
+    color:#cbd5e1; text-decoration:none; font-size:13px; font-weight:600;
+    cursor:pointer; border:none; background:transparent; width:100%; text-align:right;
+    transition:.15s; border-right:3px solid transparent;
   }
   .nav-item:hover{background:var(--sidebar-hover); color:#fff;}
-  .nav-item.active{
-    background:var(--sidebar-hover);
-    color:#fff;
-    border-right-color:var(--sidebar-active);
-  }
+  .nav-item.active{background:var(--sidebar-hover); color:#fff; border-right-color:var(--sidebar-active);}
   .nav-item .icon{font-size:16px; width:20px; text-align:center;}
   .nav-item .badge-count{
-    margin-right:auto; margin-left:0;
-    background:var(--primary); color:#fff;
-    font-size:10px; padding:2px 7px; border-radius:10px;
-    font-weight:700;
+    margin-right:auto; margin-left:0; background:var(--primary); color:#fff;
+    font-size:10px; padding:2px 7px; border-radius:10px; font-weight:700;
   }
   .nav-item.active .badge-count{background:#fff; color:var(--primary-dark);}
-  .sidebar-footer{
-    padding:12px 14px;
-    border-top:1px solid #1e293b;
-    display:flex; flex-direction:column; gap:6px;
-  }
+  .sidebar-footer{padding:12px 14px; border-top:1px solid #1e293b; display:flex; flex-direction:column; gap:6px;}
   .sidebar-footer button{
-    width:100%;
-    padding:8px 10px;
-    border:1px solid #334155;
-    background:transparent;
-    color:#cbd5e1;
-    border-radius:6px;
-    cursor:pointer;
-    font-size:12px;
-    font-weight:600;
-    transition:.15s;
-    display:flex; align-items:center; gap:6px; justify-content:center;
+    width:100%; padding:8px 10px; border:1px solid #334155; background:transparent;
+    color:#cbd5e1; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;
+    transition:.15s; display:flex; align-items:center; gap:6px; justify-content:center;
   }
   .sidebar-footer button:hover{background:#1e293b; color:#fff;}
 
-  /* ============ MAIN ============ */
-  .main-wrap{
-    margin-right:var(--sidebar-w);
-    height:100vh;
-    display:flex; flex-direction:column;
-    overflow:hidden;
-  }
+  .main-wrap{margin-right:var(--sidebar-w); height:100vh; display:flex; flex-direction:column; overflow:hidden;}
   .top-bar{
-    background:#fff;
-    padding:8px 16px;
-    border-bottom:1px solid var(--border);
-    display:flex;
-    align-items:center;
-    gap:8px;
-    flex-wrap:wrap;
-    flex-shrink:0;
+    background:#fff; padding:8px 16px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex-shrink:0;
   }
-  .top-bar .page-title{
-    font-size:15px; font-weight:700; color:var(--primary-dark);
-    margin-left:auto;
-  }
+  .top-bar .page-title{font-size:15px; font-weight:700; color:var(--primary-dark); margin-left:auto;}
   .top-bar button{
-    padding:6px 12px;
-    border:none;
-    border-radius:6px;
-    cursor:pointer;
-    font-size:12px;
-    font-weight:600;
-    transition:.15s;
-    display:flex; align-items:center; gap:5px;
+    padding:6px 12px; border:none; border-radius:6px; cursor:pointer;
+    font-size:12px; font-weight:600; transition:.15s; display:flex; align-items:center; gap:5px;
   }
   .top-bar button:hover{transform:translateY(-1px); opacity:.9;}
   .btn-import{background:#7c3aed; color:#fff;}
@@ -176,16 +104,11 @@
   .btn-export-imp{background:#0891b2; color:#fff;}
   .btn-print{background:#0ea5e9; color:#fff;}
 
-  .content{
-    flex:1;
-    overflow-y:auto;
-    padding:12px 16px 40px 16px;
-  }
+  .content{flex:1; overflow-y:auto; padding:12px 16px 40px 16px;}
   .section{display:none; background:var(--card); border-radius:10px; padding:14px;
            box-shadow:0 1px 3px rgba(0,0,0,.06); margin-bottom:12px;}
   .section.active{display:block;}
 
-  /* toolbar in section */
   .toolbar{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; align-items:center;}
   button.btn{padding:6px 12px; border:none; border-radius:6px; cursor:pointer;
              font-size:12px; font-weight:600; transition:.15s;}
@@ -201,6 +124,77 @@
   .btn-none{background:#64748b; color:#fff;}
   .btn:hover{opacity:.9;}
 
+  /* ====== باکس افزایش/کاهش گروهی (نسخه ۲) ====== */
+  .bulk-adjust-box{
+    background:linear-gradient(135deg, #fef9c3, #fef3c7);
+    border:2px solid #fbbf24;
+    border-radius:10px;
+    padding:12px 14px;
+    margin-bottom:12px;
+  }
+  .bulk-adjust-box .bulk-header{
+    display:flex; align-items:center; gap:8px; margin-bottom:10px;
+    padding-bottom:8px; border-bottom:1px dashed #fbbf24;
+  }
+  .bulk-adjust-box .bulk-header .bulk-title{
+    font-size:14px; font-weight:700; color:#92400e;
+    display:flex; align-items:center; gap:6px;
+  }
+  .bulk-adjust-box .bulk-preview{
+    margin-right:auto;
+    font-size:12px; font-weight:700;
+    background:#92400e; color:#fff;
+    padding:4px 12px; border-radius:12px;
+  }
+  .bulk-adjust-box .bulk-preview.zero{background:#94a3b8;}
+  .bulk-adjust-box .bulk-row{
+    display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;
+  }
+  .bulk-adjust-box .bulk-field{
+    display:flex; flex-direction:column; gap:3px;
+  }
+  .bulk-adjust-box .bulk-field label{
+    font-size:10px; font-weight:600; color:#92400e;
+  }
+  .bulk-adjust-box input[type=number],
+  .bulk-adjust-box select{
+    padding:7px 10px; border:1px solid #fbbf24; border-radius:6px;
+    font-size:13px; font-weight:600; background:#fff;
+    font-family:inherit;
+    direction:ltr; text-align:center;
+  }
+  .bulk-adjust-box input[type=number]{width:110px;}
+  .bulk-adjust-box select{width:auto; min-width:170px; direction:rtl; text-align:right;}
+  .bulk-adjust-box input[type=number]:focus,
+  .bulk-adjust-box select:focus{
+    outline:none; border-color:#d97706; box-shadow:0 0 0 3px rgba(251,191,36,.3);
+  }
+  .bulk-adjust-box input[type=number]:disabled{
+    background:#f1f5f9; color:#94a3b8; cursor:not-allowed;
+  }
+  .bulk-adjust-box .btn-apply-add{
+    padding:8px 14px; background:#16a34a; color:#fff; border:none;
+    border-radius:6px; cursor:pointer; font-size:12px; font-weight:700;
+    transition:.15s;
+  }
+  .bulk-adjust-box .btn-apply-add:hover{background:#15803d; transform:translateY(-1px);}
+  .bulk-adjust-box .btn-apply-sub{
+    padding:8px 14px; background:#dc2626; color:#fff; border:none;
+    border-radius:6px; cursor:pointer; font-size:12px; font-weight:700;
+    transition:.15s;
+  }
+  .bulk-adjust-box .btn-apply-sub:hover{background:#b91c1c; transform:translateY(-1px);}
+  .bulk-adjust-box .btn-undo{
+    padding:8px 12px; background:#64748b; color:#fff; border:none;
+    border-radius:6px; cursor:pointer; font-size:11px; font-weight:600;
+    transition:.15s; display:none;
+  }
+  .bulk-adjust-box .btn-undo.show{display:inline-block;}
+  .bulk-adjust-box .btn-undo:hover{background:#475569;}
+  .bulk-adjust-box .bulk-hint{
+    font-size:10px; color:#92400e; margin-top:6px; opacity:.8;
+  }
+
   .search-bar{display:flex; gap:8px; align-items:center; margin-bottom:10px;
               background:#f8fafc; padding:6px 10px; border-radius:6px; border:1px solid var(--border);}
   .search-bar input{flex:1; padding:6px 10px; border:1px solid var(--border); border-radius:5px;
@@ -208,19 +202,15 @@
   .search-bar input:focus{outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,.15);}
   .search-bar .info{font-size:11px; color:var(--muted); white-space:nowrap;}
 
-  /* table */
   .table-wrap{overflow-x:auto;}
   table{width:100%; border-collapse:collapse; font-size:12px;}
   th{background:#f8fafc; color:var(--muted); padding:6px 4px; text-align:center;
      border-bottom:2px solid var(--border); font-weight:600; font-size:11px;
-     cursor:pointer; user-select:none; position:relative; transition:.15s;
-     white-space:nowrap;}
+     cursor:pointer; user-select:none; position:relative; transition:.15s; white-space:nowrap;}
   th:hover{background:#e2e8f0; color:var(--primary-dark);}
   th .sort-ind{font-size:10px; margin-right:3px; color:var(--primary); font-weight:700;}
-  th.sort-asc::after{content:'▲'; position:absolute; left:3px; top:50%; transform:translateY(-50%);
-                     font-size:9px; color:var(--primary);}
-  th.sort-desc::after{content:'▼'; position:absolute; left:3px; top:50%; transform:translateY(-50%);
-                      font-size:9px; color:var(--primary);}
+  th.sort-asc::after{content:'▲'; position:absolute; left:3px; top:50%; transform:translateY(-50%); font-size:9px; color:var(--primary);}
+  th.sort-desc::after{content:'▼'; position:absolute; left:3px; top:50%; transform:translateY(-50%); font-size:9px; color:var(--primary);}
   th.no-sort{cursor:default;}
   th.no-sort:hover{background:#f8fafc; color:var(--muted);}
   td{padding:4px; border-bottom:1px solid var(--border); text-align:center;}
@@ -242,12 +232,10 @@
   .diff.pos{background:#fee2e2; color:#991b1b;}
   .diff.neg{background:#cffafe; color:#155e75;}
   .diff.zero{background:#f1f5f9; color:#64748b;}
-  .del-row{background:transparent; color:var(--danger); border:none; cursor:pointer;
-           font-size:16px; font-weight:bold;}
+  .del-row{background:transparent; color:var(--danger); border:none; cursor:pointer; font-size:16px; font-weight:bold;}
   .total-row{background:#fef3c7; font-weight:700;}
   .total-row td{padding:8px 4px; font-size:12px;}
-  .stat-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr));
-             gap:10px; margin-bottom:12px;}
+  .stat-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:10px; margin-bottom:12px;}
   .stat-card{background:linear-gradient(135deg, #eff6ff, #dbeafe); border-radius:8px;
              padding:12px; border-right:3px solid var(--primary);}
   .stat-card.green{background:linear-gradient(135deg,#f0fdf4,#dcfce7); border-right-color:var(--success);}
@@ -318,7 +306,6 @@
   .radio-group input{width:auto; margin:0;}
   .radio-group label.checked{border-color:var(--primary); background:#eff6ff; color:var(--primary-dark);}
 
-  /* LOCK */
   #lock{position:fixed; inset:0; background:linear-gradient(135deg,#1e40af,#7c3aed);
         display:flex; align-items:center; justify-content:center; z-index:99999; padding:16px;}
   #lock .lock-box{background:#fff; border-radius:16px; padding:28px; width:100%; max-width:380px;
@@ -333,7 +320,6 @@
   #lock .err{color:var(--danger); font-size:12px; margin-top:8px; min-height:16px;}
   .hint{font-size:11px; color:var(--muted); margin-top:10px;}
 
-  /* PRINT */
   #print-area{display:none;}
   @media print{
     html, body{background:#fff !important; padding:0 !important; margin:0 !important;
@@ -368,7 +354,6 @@
     #print-area .total-row td{font-weight:700; padding:5px 3px;}
   }
 
-  /* responsive */
   @media (max-width: 768px){
     :root{ --sidebar-w: 70px; }
     .sidebar-brand h1{font-size:12px;}
@@ -378,12 +363,15 @@
     .nav-item .badge-count{position:absolute; top:6px; left:6px; margin:0; font-size:9px; padding:1px 5px;}
     .sidebar-footer button span.label{display:none;}
     .top-bar .page-title{display:none;}
+    .bulk-adjust-box .bulk-row{gap:6px;}
+    .bulk-adjust-box input[type=number]{width:80px;}
+    .bulk-adjust-box select{min-width:130px; font-size:11px;}
+    .bulk-adjust-box .bulk-preview{font-size:10px; padding:3px 8px;}
   }
 </style>
 </head>
 <body>
 
-<!-- LOCK SCREEN -->
 <div id="lock">
   <div class="lock-box">
     <h2>🔒 ورود به سیستم</h2>
@@ -395,10 +383,8 @@
   </div>
 </div>
 
-<!-- MAIN APP -->
 <div id="app" style="display:none;">
 
-  <!-- SIDEBAR -->
   <aside class="sidebar">
     <div class="sidebar-brand">
       <h1>📊 اضافه‌کار</h1>
@@ -406,23 +392,19 @@
     </div>
     <nav class="sidebar-nav">
       <button class="nav-item active" data-tab="kayfi" onclick="showTab('kayfi')">
-        <span class="icon">🟦</span>
-        <span class="label">کیفی</span>
+        <span class="icon">🟦</span><span class="label">کیفی</span>
         <span class="badge-count" id="nav-count-kayfi">0</span>
       </button>
       <button class="nav-item" data-tab="kammi" onclick="showTab('kammi')">
-        <span class="icon">🟩</span>
-        <span class="label">کمی</span>
+        <span class="icon">🟩</span><span class="label">کمی</span>
         <span class="badge-count" id="nav-count-kammi">0</span>
       </button>
       <button class="nav-item" data-tab="merge" onclick="showTab('merge')">
-        <span class="icon">🟨</span>
-        <span class="label">تجمیع</span>
+        <span class="icon">🟨</span><span class="label">تجمیع</span>
         <span class="badge-count" id="nav-count-merge">0</span>
       </button>
       <button class="nav-item" data-tab="stats" onclick="showTab('stats')">
-        <span class="icon">🟥</span>
-        <span class="label">آمار کلی</span>
+        <span class="icon">🟥</span><span class="label">آمار کلی</span>
       </button>
     </nav>
     <div class="sidebar-footer">
@@ -431,9 +413,7 @@
     </div>
   </aside>
 
-  <!-- MAIN CONTENT -->
   <main class="main-wrap">
-
     <div class="top-bar">
       <button class="btn-import" onclick="openImport()">📂 ایمپورت اکسل</button>
       <button class="btn-export-imp" onclick="exportForReimport()">📤 خروجی قابل ایمپورت</button>
@@ -445,6 +425,46 @@
 
       <!-- ================= کیفی ================= -->
       <div id="kayfi" class="section active">
+
+        <div class="bulk-adjust-box" id="bulk-box-kayfi">
+          <div class="bulk-header">
+            <span class="bulk-title">⚡ افزایش/کاهش گروهی</span>
+            <span class="bulk-preview zero" id="bulk-preview-kayfi">۰ ردیف تحت تأثیر</span>
+          </div>
+          <div class="bulk-row">
+            <div class="bulk-field">
+              <label>🎯 اعمال روی</label>
+              <select id="bulk-filter-kayfi" onchange="updateBulkPreview('kayfi')">
+                <option value="all">همه ردیف‌ها</option>
+                <option value="hasValue" selected>فقط ردیف‌های دارای مقدار (اضافه‌کار گرفته)</option>
+                <option value="above">فقط ساعت بالای ...</option>
+                <option value="below">فقط ساعت زیر ...</option>
+              </select>
+            </div>
+            <div class="bulk-field" id="bulk-threshold-field-kayfi" style="display:none;">
+              <label>مقدار آستانه (ساعت)</label>
+              <input type="number" id="bulk-threshold-kayfi" value="10" step="any" min="0" oninput="updateBulkPreview('kayfi')">
+            </div>
+            <div class="bulk-field">
+              <label>روی چه چیزی؟</label>
+              <select id="bulk-target-kayfi" onchange="updateBulkPreview('kayfi')">
+                <option value="value" selected>مبلغ (ورودی)</option>
+                <option value="hours">ساعت (محاسبه‌شده)</option>
+              </select>
+            </div>
+            <div class="bulk-field">
+              <label>مقدار تغییر</label>
+              <input type="number" id="bulk-amount-kayfi" placeholder="مثلاً 1" step="any" min="0" oninput="updateBulkPreview('kayfi')">
+            </div>
+            <button class="btn-apply-add" onclick="applyBulk('kayfi','add')">➕ افزودن</button>
+            <button class="btn-apply-sub" onclick="applyBulk('kayfi','sub')">➖ کاستن</button>
+            <button class="btn-undo" id="btn-undo-kayfi" onclick="undoBulk('kayfi')">↺ بازگشت</button>
+          </div>
+          <div class="bulk-hint">
+            💡 «فقط دارای مقدار» = کسانی که اضافه‌کار گرفته‌اند | «بالای X ساعت» = فقط از کسانی که ساعت نهایی‌شان بیشتر از X است
+          </div>
+        </div>
+
         <div class="toolbar">
           <button class="btn btn-add" onclick="addRow('kayfi')">➕ افزودن ردیف</button>
           <button class="btn btn-up" onclick="bulkRound('kayfi','up')">⬆ رند بالا</button>
@@ -493,6 +513,46 @@
 
       <!-- ================= کمی ================= -->
       <div id="kammi" class="section">
+
+        <div class="bulk-adjust-box" id="bulk-box-kammi">
+          <div class="bulk-header">
+            <span class="bulk-title">⚡ افزایش/کاهش گروهی</span>
+            <span class="bulk-preview zero" id="bulk-preview-kammi">۰ ردیف تحت تأثیر</span>
+          </div>
+          <div class="bulk-row">
+            <div class="bulk-field">
+              <label>🎯 اعمال روی</label>
+              <select id="bulk-filter-kammi" onchange="updateBulkPreview('kammi')">
+                <option value="all">همه ردیف‌ها</option>
+                <option value="hasValue" selected>فقط ردیف‌های دارای مقدار (اضافه‌کار گرفته)</option>
+                <option value="above">فقط ساعت بالای ...</option>
+                <option value="below">فقط ساعت زیر ...</option>
+              </select>
+            </div>
+            <div class="bulk-field" id="bulk-threshold-field-kammi" style="display:none;">
+              <label>مقدار آستانه (ساعت)</label>
+              <input type="number" id="bulk-threshold-kammi" value="10" step="any" min="0" oninput="updateBulkPreview('kammi')">
+            </div>
+            <div class="bulk-field">
+              <label>روی چه چیزی؟</label>
+              <select id="bulk-target-kammi" onchange="updateBulkPreview('kammi')">
+                <option value="value" selected>ساعت (ورودی)</option>
+                <option value="amount">مبلغ (محاسبه‌شده)</option>
+              </select>
+            </div>
+            <div class="bulk-field">
+              <label>مقدار تغییر</label>
+              <input type="number" id="bulk-amount-kammi" placeholder="مثلاً 1" step="any" min="0" oninput="updateBulkPreview('kammi')">
+            </div>
+            <button class="btn-apply-add" onclick="applyBulk('kammi','add')">➕ افزودن</button>
+            <button class="btn-apply-sub" onclick="applyBulk('kammi','sub')">➖ کاستن</button>
+            <button class="btn-undo" id="btn-undo-kammi" onclick="undoBulk('kammi')">↺ بازگشت</button>
+          </div>
+          <div class="bulk-hint">
+            💡 «فقط دارای مقدار» = کسانی که اضافه‌کار گرفته‌اند | «بالای X ساعت» = فقط از کسانی که ساعت نهایی‌شان بیشتر از X است
+          </div>
+        </div>
+
         <div class="toolbar">
           <button class="btn btn-add" onclick="addRow('kammi')">➕ افزودن ردیف</button>
           <button class="btn btn-up" onclick="bulkRound('kammi','up')">⬆ رند بالا</button>
@@ -728,7 +788,6 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// ============ تعریف ستون‌ها ============
 const COLUMNS = {
   kayfi: [
     {key:'row', label:'#'},{key:'type', label:'نوع'},{key:'firstName', label:'نام'},
@@ -761,7 +820,6 @@ const DEFAULT_COLS = {
   merge: ['row','type','firstName','lastName','nationalId','position','rate','finalHours','finalAmount','round']
 };
 
-// ============ STATE ============
 const state = {
   kayfi: JSON.parse(localStorage.getItem('payroll_kayfi') || '[]'),
   kammi: JSON.parse(localStorage.getItem('payroll_kammi') || '[]'),
@@ -778,7 +836,8 @@ const state = {
   printOrientation: localStorage.getItem('payroll_print_orient') || 'portrait',
   skipZero: localStorage.getItem('payroll_skip_zero') === 'true',
   defType: localStorage.getItem('payroll_def_type') || 'kayfi',
-  currentTab: 'kayfi'
+  currentTab: 'kayfi',
+  lastBulkSnapshot: {kayfi: null, kammi: null}
 };
 
 function ensureIds(){
@@ -815,7 +874,6 @@ const fmt = n => {
 const num = v => { const x = parseFloat(v); return isNaN(x) ? 0 : x; };
 function fullName(r){ return ((r.firstName||'') + ' ' + (r.lastName||'')).trim(); }
 
-// ============ هسته محاسبات ============
 function computeRow(rec, type){
   const rate = num(rec.rate);
   let rawHours, desiredAmount;
@@ -875,7 +933,7 @@ function savePassword(){
   closeModal('modal-pass'); toast('✅ رمز تغییر کرد');
 }
 
-// ============ TABS (Sidebar) ============
+// ============ TABS ============
 function showTab(id){
   state.currentTab = id;
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -886,6 +944,7 @@ function showTab(id){
   document.getElementById('page-title').textContent = titles[id] || '';
   if(id === 'merge') renderMerge();
   if(id === 'stats') renderStats();
+  if(id === 'kayfi' || id === 'kammi') updateBulkPreview(id);
 }
 function openImport(){ document.getElementById('modal-import').classList.add('show'); }
 function closeModal(id){ document.getElementById(id).classList.remove('show'); }
@@ -969,6 +1028,166 @@ function matchesSearch(rec, q, type){
   return hay.includes(q);
 }
 
+// ============ BULK (نسخه ۲: با فیلتر و شرط) ============
+// تست اینکه آیا یک ردیف مشمول تغییر گروهی می‌شود یا نه
+function isRowEligible(rec, type, filterType, threshold){
+  const c = computeRow(rec, type);
+  if(filterType === 'all') return true;
+  if(filterType === 'hasValue'){
+    // دارای مقدار = ساعت نهایی > 0 (نه مبلغ، چون در کیفی مبلغ دلخواه اولیه ممکن است صفر باشد ولی ساعت هم صفر است)
+    return c.finalHours > 0;
+  }
+  if(filterType === 'above'){
+    return c.finalHours > threshold;
+  }
+  if(filterType === 'below'){
+    return c.finalHours < threshold && c.finalHours > 0;
+  }
+  return false;
+}
+
+function getEligibleRows(type){
+  const filterEl = document.getElementById(`bulk-filter-${type}`);
+  const filterType = filterEl.value;
+  const threshold = num(document.getElementById(`bulk-threshold-${type}`).value);
+  return state[type].filter(r => isRowEligible(r, type, filterType, threshold));
+}
+
+function updateBulkPreview(type){
+  if(!state[type]) return;
+  const filterEl = document.getElementById(`bulk-filter-${type}`);
+  const thresholdField = document.getElementById(`bulk-threshold-field-${type}`);
+  if(!filterEl || !thresholdField) return;
+  const filterType = filterEl.value;
+  // نمایش/مخفی کردن فیلد آستانه
+  thresholdField.style.display = (filterType === 'above' || filterType === 'below') ? 'flex' : 'none';
+
+  const eligible = getEligibleRows(type);
+  const previewEl = document.getElementById(`bulk-preview-${type}`);
+  if(previewEl){
+    const total = state[type].length;
+    if(eligible.length === 0){
+      previewEl.textContent = `۰ از ${total} ردیف — هیچ ردیفی مشمول نیست`;
+      previewEl.classList.add('zero');
+    } else {
+      previewEl.textContent = `${eligible.length} از ${total} ردیف تحت تأثیر`;
+      previewEl.classList.remove('zero');
+    }
+  }
+}
+
+function applyBulk(type, mode){
+  const filterType = document.getElementById(`bulk-filter-${type}`).value;
+  const threshold = num(document.getElementById(`bulk-threshold-${type}`).value);
+  const target = document.getElementById(`bulk-target-${type}`).value;
+  const amountEl = document.getElementById(`bulk-amount-${type}`);
+  const amount = num(amountEl.value);
+
+  if(amount <= 0){
+    toast('❌ مقدار باید بزرگ‌تر از صفر باشد');
+    amountEl.focus();
+    return;
+  }
+  if(state[type].length === 0){
+    toast('❌ ردیفی وجود ندارد');
+    return;
+  }
+
+  const eligible = state[type].filter(r => isRowEligible(r, type, filterType, threshold));
+  if(eligible.length === 0){
+    toast('⚠ هیچ ردیفی با شرایط انتخابی وجود ندارد');
+    return;
+  }
+
+  // Snapshot برای Undo
+  state.lastBulkSnapshot[type] = state[type].map(r => ({...r}));
+
+  const delta = mode === 'add' ? amount : -amount;
+  let changedCount = 0;
+  let zeroedCount = 0;
+  const eligibleIds = new Set(eligible.map(r => r.id));
+
+  state[type].forEach(r => {
+    if(!eligibleIds.has(r.id)) return;  // فیلتر — فقط ردیف‌های مشمول
+    const rate = num(r.rate);
+
+    if(target === 'value'){
+      const oldVal = num(r.value);
+      const newVal = oldVal + delta;
+      if(newVal < 0){
+        r.value = '0';
+        zeroedCount++;
+      } else {
+        r.value = String(Math.round(newVal * 100) / 100);
+      }
+      if(oldVal !== num(r.value)) changedCount++;
+
+    } else if(target === 'hours'){
+      const c = computeRow(r, type);
+      const newHours = c.rawHours + delta;
+      if(newHours < 0){
+        r.value = '0';
+        zeroedCount++;
+      } else {
+        if(type === 'kayfi'){
+          r.value = String(Math.round(newHours * rate * 100) / 100);
+        } else {
+          r.value = String(Math.round(newHours * 100) / 100);
+        }
+      }
+      if(c.rawHours !== newHours) changedCount++;
+
+    } else if(target === 'amount'){
+      const c = computeRow(r, type);
+      const newAmount = c.desiredAmount + delta;
+      if(newAmount < 0){
+        r.value = '0';
+        zeroedCount++;
+      } else {
+        if(rate > 0){
+          r.value = String(Math.round((newAmount / rate) * 100) / 100);
+        }
+      }
+      if(c.desiredAmount !== newAmount) changedCount++;
+    }
+  });
+
+  save();
+  renderTable(type);
+  renderStats();
+  updateNavCounts();
+  updateBulkPreview(type);
+  document.getElementById(`btn-undo-${type}`).classList.add('show');
+
+  const sign = mode === 'add' ? '+' : '−';
+  const targetLabel = target === 'value' ? 'مقدار ورودی' :
+                      target === 'hours' ? 'ساعت' : 'مبلغ';
+  const filterLabel = filterType === 'all' ? 'همه' :
+                      filterType === 'hasValue' ? 'دارای مقدار' :
+                      filterType === 'above' ? `بالای ${threshold} ساعت` :
+                      `زیر ${threshold} ساعت`;
+  let msg = `✅ ${sign}${fmt(amount)} به ${targetLabel} — ${changedCount} از ${eligible.length} ردیف (${filterLabel})`;
+  if(zeroedCount > 0) msg += ` | ⚠ ${zeroedCount} ردیف صفر شد`;
+  toast(msg);
+
+  amountEl.value = '';
+}
+
+function undoBulk(type){
+  const snap = state.lastBulkSnapshot[type];
+  if(!snap){ toast('❌ چیزی برای بازگشت نیست'); return; }
+  if(!confirm('آیا از بازگشت آخرین تغییر گروهی مطمئنید؟')) return;
+  state[type] = snap;
+  state.lastBulkSnapshot[type] = null;
+  save();
+  renderTable(type);
+  renderStats();
+  updateNavCounts();
+  updateBulkPreview(type);
+  document.getElementById(`btn-undo-${type}`).classList.remove('show');
+  toast('↺ تغییر گروهی بازگردانده شد');
+}
+
 // ============ ROW OPS ============
 function addRow(type){
   const rec = {
@@ -994,6 +1213,7 @@ function updateField(type, id, field, val){
   updateTotals(type);
   renderStats();
   updateNavCounts();
+  updateBulkPreview(type);
 }
 function changeRound(type, id, mode){
   const rec = state[type].find(r => r.id === id);
@@ -1025,10 +1245,10 @@ function changeType(fromType, id, newType){
   state[newType].push(rec); save();
   renderTable(fromType); renderTable(newType);
   updateNavCounts();
+  updateBulkPreview(fromType); updateBulkPreview(newType);
   toast(`✅ به لیست ${newType==='kayfi'?'کیفی':'کمی'} منتقل شد`);
 }
 
-// ============ RENDER TABLE ============
 function renderTable(type){
   const tbody = document.querySelector(`#tbl-${type} tbody`);
   const focusInfo = captureFocus();
@@ -1178,10 +1398,11 @@ function escAttr(s){
 }
 function clearAll(type){
   if(!confirm('همه ردیف‌های این بخش پاک شوند؟')) return;
-  state[type] = []; save(); renderTable(type); toast('✅ پاک شد');
+  state[type] = []; save(); renderTable(type);
+  updateBulkPreview(type);
+  toast('✅ پاک شد');
 }
 
-// ============ MERGE ============
 function renderMerge(){
   const tbody = document.querySelector('#tbl-merge tbody');
   const q = state.search.merge;
@@ -1231,7 +1452,6 @@ function renderMerge(){
   document.getElementById('sum-merge-amt').textContent = fmt(sumAmt);
 }
 
-// ============ STATS ============
 function renderStats(){
   let kAmt=0, kFinal=0, kHrs=0, kDiff=0, kRateSum=0, kRateCount=0;
   state.kayfi.forEach(r => {
@@ -1261,7 +1481,6 @@ function renderStats(){
   document.getElementById('st-km-avg').innerHTML = fmt(kmRateCount ? kmRateSum/kmRateCount : 0) + ' <span class="stat-unit">ریال</span>';
 }
 
-// ============ IMPORT ============
 function downloadTemplate(){
   const wb = XLSX.utils.book_new();
   const data = [
@@ -1287,13 +1506,12 @@ function onDefTypeChange(){
 
 function doImport(){
   if(typeof XLSX === 'undefined'){
-    toast('❌ کتابخانه Excel لود نشد — اینترنت یا فایل xlsx.full.min.js را بررسی کنید');
+    toast('❌ کتابخانه Excel لود نشد');
     return;
   }
   const fileInput = document.getElementById('import-file');
   const file = fileInput.files[0];
   if(!file){ toast('❌ فایلی انتخاب نشده'); return; }
-
   const defType = document.querySelector('input[name="def-type"]:checked').value;
   state.defType = defType;
   localStorage.setItem('payroll_def_type', defType);
@@ -1326,13 +1544,10 @@ function doImport(){
         headerMap.lastName = headerMap.firstName;
         delete headerMap.firstName;
       }
-
       if(document.getElementById('import-clear').checked){
         state.kayfi = []; state.kammi = [];
       }
-
       let cntK = 0, cntKM = 0, skippedNoType = 0, skippedByUser = 0, zeroAmount = 0;
-
       rows.forEach(row => {
         const typeVal = String(row[headerMap.type]||'').trim();
         const isKayfi = typeVal.includes('کیفی');
@@ -1365,11 +1580,10 @@ function doImport(){
         if(targetType === 'kayfi'){ state.kayfi.push(rec); cntK++; }
         else { state.kammi.push(rec); cntKM++; }
       });
-
       save();
       renderTable('kayfi'); renderTable('kammi');
+      updateBulkPreview('kayfi'); updateBulkPreview('kammi');
       closeModal('modal-import'); fileInput.value = '';
-
       let msg = `✅ ایمپورت شد — کیفی: ${cntK} | کمی: ${cntKM}`;
       if(skippedNoType > 0) msg += ` | پیش‌فرض: ${skippedNoType}`;
       if(skippedByUser > 0) msg += ` | رد: ${skippedByUser}`;
@@ -1382,7 +1596,6 @@ function doImport(){
   reader.readAsArrayBuffer(file);
 }
 
-// ============ EXPORT NORMAL (فقط خواندنی) ============
 function buildSheetData(type){
   const data = [];
   const roundLabel = m => m==='up'?'بالا':m==='down'?'پایین':'بدون';
@@ -1471,59 +1684,35 @@ function exportExcel(type){
   toast('✅ فایل اکسل دانلود شد');
 }
 
-// ============ EXPORT FOR RE-IMPORT ============
-// خروجی با قالب فایل نمونه ایمپورت — قابل ایمپورت روی کامپیوتر دیگر
 function exportForReimport(){
   if(typeof XLSX === 'undefined'){ toast('❌ کتابخانه Excel لود نشد'); return; }
   if(state.kayfi.length === 0 && state.kammi.length === 0){
     toast('❌ داده‌ای برای خروجی نیست');
     return;
   }
-
   const roundLabel = m => m==='up'?'بالا':m==='down'?'پایین':'بدون';
   const wb = XLSX.utils.book_new();
-
-  // ساخت ردیف‌ها با قالب ایمپورت
   const rows = [['نام','نام خانوادگی','کد ملی','سمت','ماخذ','نوع','مبلغ','ساعت','رند']];
-
   state.kayfi.forEach(r => {
     rows.push([
-      r.firstName || '',
-      r.lastName || '',
-      r.nationalId || '',
-      r.position || '',
-      num(r.rate),
-      'کیفی',
-      num(r.value),   // مبلغ دلخواه
-      '',             // ساعت خالی (چون کیفی است)
-      roundLabel(r.round)
+      r.firstName || '', r.lastName || '', r.nationalId || '', r.position || '',
+      num(r.rate), 'کیفی', num(r.value), '', roundLabel(r.round)
     ]);
   });
-
   state.kammi.forEach(r => {
     rows.push([
-      r.firstName || '',
-      r.lastName || '',
-      r.nationalId || '',
-      r.position || '',
-      num(r.rate),
-      'کمی',
-      '',             // مبلغ خالی (چون کمی است)
-      num(r.value),   // ساعت
-      roundLabel(r.round)
+      r.firstName || '', r.lastName || '', r.nationalId || '', r.position || '',
+      num(r.rate), 'کمی', '', num(r.value), roundLabel(r.round)
     ]);
   });
-
   const ws = XLSX.utils.aoa_to_sheet(rows);
   ws['!cols'] = [{wch:12},{wch:16},{wch:14},{wch:14},{wch:12},{wch:10},{wch:15},{wch:10},{wch:10}];
   XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
-
   const date = new Date().toLocaleDateString('fa-IR').replace(/\//g,'-');
   XLSX.writeFile(wb, `اضافه_کار_قابل_ایمپورت_${date}.xlsx`);
   toast(`✅ خروجی قابل ایمپورت دانلود شد — ${state.kayfi.length + state.kammi.length} ردیف`);
 }
 
-// ============ PRINT ============
 function onOrientChange(){
   const val = document.querySelector('input[name="orient"]:checked').value;
   document.getElementById('orient-portrait-label').classList.toggle('checked', val === 'portrait');
@@ -1793,7 +1982,6 @@ function buildStatsPrintTable(){
   </table>`;
 }
 
-// ============ TOAST & INIT ============
 function toast(msg){
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -1807,6 +1995,8 @@ function initRender(){
   updateSortIndicators('kammi');
   updateSortIndicators('merge');
   updateNavCounts();
+  updateBulkPreview('kayfi');
+  updateBulkPreview('kammi');
 }
 document.getElementById('lock-pass').focus();
 </script>
