@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>مدیریت اضافه‌کار پرسنل</title>
 
+<!-- ===== فونت وزیر — لوکال، در غیر این صورت CDN ===== -->
 <style>
   @font-face{
     font-family: 'Vazirmatn';
@@ -20,6 +21,7 @@
   }
 </style>
 
+<!-- ===== SheetJS — لوکال، در غیر این صورت CDN ===== -->
 <script>
   (function(){
     function loadLocal(){
@@ -51,45 +53,82 @@
     --sidebar-bg:#0f172a; --sidebar-hover:#1e293b; --sidebar-active:#2563eb;
     --up:#dc2626; --down:#0891b2; --none:#64748b;
     --sidebar-w: 240px;
+    --sidebar-w-collapsed: 64px;
     --merge-purple:#9333ea;
   }
   *{box-sizing:border-box; font-family:'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;}
   html, body{margin:0; padding:0; height:100%;}
   body{background:var(--bg); color:var(--text); overflow:hidden;}
 
+  /* ===== SIDEBAR ===== */
   .sidebar{
-    position:fixed; right:0; top:0; bottom:0; width:var(--sidebar-w);
+    position:fixed; right:0; top:0; bottom:0;
+    width:var(--sidebar-w);
     background:var(--sidebar-bg); color:#cbd5e1;
     display:flex; flex-direction:column; z-index:100;
-    transition:transform .2s; overflow-y:auto;
+    transition:width .2s ease; overflow:hidden;
   }
-  .sidebar-brand{padding:18px 16px; border-bottom:1px solid #1e293b; text-align:center;}
-  .sidebar-brand h1{margin:0; font-size:16px; color:#fff; font-weight:700;}
-  .sidebar-brand p{margin:4px 0 0; font-size:11px; color:#94a3b8;}
-  .sidebar-nav{flex:1; padding:10px 0;}
+  .sidebar.collapsed{width:var(--sidebar-w-collapsed);}
+  .sidebar-brand{
+    padding:16px 14px; border-bottom:1px solid #1e293b;
+    display:flex; align-items:center; gap:8px; position:relative;
+  }
+  .sidebar-brand .brand-icon{font-size:20px; flex-shrink:0;}
+  .sidebar-brand .brand-text{flex:1; overflow:hidden; white-space:nowrap;}
+  .sidebar-brand h1{margin:0; font-size:14px; color:#fff; font-weight:700;}
+  .sidebar-brand p{margin:2px 0 0; font-size:10px; color:#94a3b8;}
+  .sidebar-toggle{
+    background:transparent; border:1px solid #334155; color:#cbd5e1;
+    border-radius:6px; cursor:pointer; width:26px; height:26px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; font-size:14px; transition:.15s; padding:0;
+  }
+  .sidebar-toggle:hover{background:#1e293b; color:#fff; border-color:var(--primary);}
+  .sidebar-nav{flex:1; padding:8px 0; overflow-y:auto; overflow-x:hidden;}
   .nav-item{
-    display:flex; align-items:center; gap:10px; padding:12px 18px;
+    display:flex; align-items:center; gap:10px; padding:11px 14px;
     color:#cbd5e1; text-decoration:none; font-size:13px; font-weight:600;
     cursor:pointer; border:none; background:transparent; width:100%; text-align:right;
-    transition:.15s; border-right:3px solid transparent;
+    transition:.15s; border-right:3px solid transparent; white-space:nowrap;
   }
   .nav-item:hover{background:var(--sidebar-hover); color:#fff;}
   .nav-item.active{background:var(--sidebar-hover); color:#fff; border-right-color:var(--sidebar-active);}
-  .nav-item .icon{font-size:16px; width:20px; text-align:center;}
+  .nav-item .icon{font-size:16px; width:22px; text-align:center; flex-shrink:0;}
+  .nav-item .label{flex:1; overflow:hidden; text-overflow:ellipsis;}
   .nav-item .badge-count{
-    margin-right:auto; margin-left:0; background:var(--primary); color:#fff;
-    font-size:10px; padding:2px 7px; border-radius:10px; font-weight:700;
+    background:var(--primary); color:#fff;
+    font-size:10px; padding:2px 7px; border-radius:10px; font-weight:700; flex-shrink:0;
   }
   .nav-item.active .badge-count{background:#fff; color:var(--primary-dark);}
-  .sidebar-footer{padding:12px 14px; border-top:1px solid #1e293b; display:flex; flex-direction:column; gap:6px;}
+  .sidebar.collapsed .nav-item{justify-content:center; padding:11px 6px; position:relative;}
+  .sidebar.collapsed .nav-item .label{display:none;}
+  .sidebar.collapsed .nav-item .badge-count{
+    position:absolute; top:3px; left:3px; margin:0; font-size:8px; padding:1px 4px; min-width:14px;
+  }
+  .sidebar.collapsed .sidebar-brand{justify-content:center; padding:14px 6px; flex-direction:column; gap:6px;}
+  .sidebar.collapsed .brand-text{display:none;}
+  .sidebar-footer{
+    padding:10px 12px; border-top:1px solid #1e293b;
+    display:flex; flex-direction:column; gap:6px;
+  }
   .sidebar-footer button{
     width:100%; padding:8px 10px; border:1px solid #334155; background:transparent;
     color:#cbd5e1; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;
     transition:.15s; display:flex; align-items:center; gap:6px; justify-content:center;
+    white-space:nowrap; overflow:hidden;
   }
   .sidebar-footer button:hover{background:#1e293b; color:#fff;}
+  .sidebar.collapsed .sidebar-footer{padding:8px 4px;}
+  .sidebar.collapsed .sidebar-footer button{padding:8px 4px; font-size:14px;}
+  .sidebar.collapsed .sidebar-footer button .label{display:none;}
 
-  .main-wrap{margin-right:var(--sidebar-w); height:100vh; display:flex; flex-direction:column; overflow:hidden;}
+  .main-wrap{
+    margin-right:var(--sidebar-w); height:100vh;
+    display:flex; flex-direction:column; overflow:hidden;
+    transition:margin-right .2s ease;
+  }
+  .main-wrap.expanded{margin-right:var(--sidebar-w-collapsed);}
+
   .top-bar{
     background:#fff; padding:8px 16px; border-bottom:1px solid var(--border);
     display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex-shrink:0;
@@ -117,6 +156,7 @@
   .btn-add:hover{background:var(--primary-dark);}
   .btn-del{background:var(--danger); color:#fff;}
   .btn-excel{background:var(--success); color:#fff;}
+  .btn-excel-nz{background:#0d9488; color:#fff;}
   .btn-clear{background:#f59e0b; color:#fff;}
   .btn-import2{background:#7c3aed; color:#fff;}
   .btn-print2{background:#0ea5e9; color:#fff;}
@@ -308,49 +348,165 @@
   #lock .err{color:var(--danger); font-size:12px; margin-top:8px; min-height:16px;}
   .hint{font-size:11px; color:var(--muted); margin-top:10px;}
 
+  /* ============================================================
+     PRINT — نسخه نهایی
+     استراتژی: @page margin بالا/پایین بزرگ (۲۰/۱۸mm)
+     هدر/فوتر با position:fixed داخل ناحیه margin
+     ارتفاع بدنه = ارتفاع کامل منهای margin (بدون padding داخلی)
+     ============================================================ */
   #print-area{display:none;}
+
   @media print{
-    html, body{background:#fff !important; padding:0 !important; margin:0 !important;
-      -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+    @page{
+      size: A4 portrait;
+      margin: 20mm 10mm 18mm 10mm;
+    }
+
+    html, body{
+      background:#fff !important;
+      padding:0 !important;
+      margin:0 !important;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
     body > *:not(#print-area){display:none !important;}
     .sidebar, .main-wrap{display:none !important;}
-    #print-area{display:block !important; position:relative;}
+
+    #print-area{display:block !important;}
+
+    /* هدر در ناحیه margin بالا */
     #print-area .print-header-fixed{
-      position:fixed; top:0; left:0; right:0; background:#fff;
-      padding:4mm 10mm 2mm 10mm; text-align:center;
-      border-bottom:1px solid #ddd; z-index:100;
+      position:fixed;
+      top:-20mm;
+      left:-10mm;
+      right:-10mm;
+      height:20mm;
+      background:#fff;
+      padding:2mm 10mm;
+      text-align:center;
+      border-bottom:1px solid #999;
+      z-index:100;
+      box-sizing:border-box;
     }
-    #print-area .print-header-fixed h2{margin:0 0 2px; font-size:13px;}
-    #print-area .print-header-fixed .meta{font-size:9px; color:#555; margin-top:2px;}
+    #print-area .print-header-fixed h2{
+      margin:0 0 1px; font-size:11px; color:#111; line-height:1.4;
+    }
+    #print-area .print-header-fixed .meta{
+      font-size:7.5px; color:#555; margin-top:1px; line-height:1.3;
+    }
+
+    /* فوتر در ناحیه margin پایین */
     #print-area .print-footer-fixed{
-      position:fixed; bottom:0; left:0; right:0; background:#fff;
-      padding:2mm 10mm; text-align:center;
-      border-top:1px solid #ddd; z-index:100;
+      position:fixed;
+      bottom:-18mm;
+      left:-10mm;
+      right:-10mm;
+      height:18mm;
+      background:#fff;
+      padding:2mm 10mm;
+      text-align:center;
+      border-top:1px solid #999;
+      z-index:100;
+      box-sizing:border-box;
     }
-    #print-area .print-footer-fixed .content{font-size:9px; color:#555; white-space:pre-line; line-height:1.4;}
-    #print-area .print-body{padding-top:22mm; padding-bottom:18mm;}
-    #print-area h3{font-size:12px; margin:8px 0 6px; padding-bottom:3px;
-                   border-bottom:2px solid #333; page-break-after:avoid;}
-    #print-area table{width:100%; border-collapse:collapse; font-size:9px; margin-bottom:8px;}
-    #print-area table thead{display:table-header-group;}
-    #print-area table tfoot{display:table-footer-group;}
-    #print-area table tr{page-break-inside:avoid;}
-    #print-area th{background:#e5e7eb !important; color:#111 !important;
-      padding:4px 3px; border:1px solid #999; font-weight:700; font-size:9px; text-align:center;}
-    #print-area td{padding:3px; border:1px solid #ccc; text-align:center; font-size:9px;}
-    #print-area td.notes-cell{text-align:right; font-size:8px;}
-    #print-area .total-row{background:#fef3c7 !important;}
-    #print-area .total-row td{font-weight:700; padding:5px 3px;}
+    #print-area .print-footer-fixed .content{
+      font-size:8px; color:#555; white-space:pre-line; line-height:1.4;
+    }
+
+    /* بدنه چاپ — بدون padding، ارتفاع کامل منهای margin */
+    #print-area .print-body{
+      padding:0;
+      margin:0;
+    }
+
+    #print-area .print-section{
+      margin-bottom:4mm;
+      page-break-inside:auto;
+      break-inside:auto;
+    }
+
+    #print-area h3{
+      font-size:10px;
+      margin:0 0 2mm 0;
+      padding:1.5mm 3mm;
+      background:#e5e7eb !important;
+      border-right:3px solid #333;
+      page-break-after:avoid;
+      break-after:avoid;
+      page-break-before:auto;
+    }
+
+    #print-area table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:8px;
+      margin-bottom:2mm;
+      page-break-inside:auto;
+      break-inside:auto;
+    }
+
+    /* تکرار سرستون در هر صفحه */
+    #print-area thead{display:table-header-group;}
+    #print-area thead tr{
+      page-break-inside:avoid;
+      break-inside:avoid;
+    }
+    #print-area tfoot{display:table-footer-group;}
+    #print-area tfoot tr{
+      page-break-inside:avoid;
+      break-inside:avoid;
+    }
+
+    /* ردیف‌ها هرگز نصف نشوند */
+    #print-area tbody tr{
+      page-break-inside:avoid !important;
+      break-inside:avoid !important;
+      orphans:3;
+      widows:3;
+    }
+
+    #print-area th{
+      background:#d1d5db !important;
+      color:#111 !important;
+      padding:1.5mm 1mm;
+      border:1px solid #666;
+      font-weight:700;
+      font-size:8px;
+      text-align:center;
+      -webkit-print-color-adjust:exact;
+      page-break-inside:avoid;
+      break-inside:avoid;
+    }
+    #print-area td{
+      padding:1.2mm 1mm;
+      border:1px solid #aaa;
+      text-align:center;
+      font-size:8px;
+      vertical-align:middle;
+      page-break-inside:avoid;
+      break-inside:avoid;
+    }
+    #print-area td.notes-cell{text-align:right; font-size:7.5px;}
+
+    #print-area .total-row{
+      background:#fef3c7 !important;
+      page-break-inside:avoid;
+      break-inside:avoid;
+    }
+    #print-area .total-row td{font-weight:700; padding:1.5mm 1mm;}
+
+    #print-area .stats-table{
+      width:75% !important;
+      margin:0 auto !important;
+    }
+    #print-area .stats-table th,
+    #print-area .stats-table td{font-size:8.5px; padding:2mm;}
   }
 
   @media (max-width: 768px){
-    :root{ --sidebar-w: 70px; }
+    :root{ --sidebar-w: 200px; --sidebar-w-collapsed: 56px; }
     .sidebar-brand h1{font-size:12px;}
     .sidebar-brand p{display:none;}
-    .nav-item span.label{display:none;}
-    .nav-item{justify-content:center; padding:12px 8px;}
-    .nav-item .badge-count{position:absolute; top:6px; left:6px; margin:0; font-size:9px; padding:1px 5px;}
-    .sidebar-footer button span.label{display:none;}
     .top-bar .page-title{display:none;}
     .bulk-adjust-box .bulk-row{gap:6px;}
     .bulk-adjust-box input[type=number]{width:80px;}
@@ -361,6 +517,7 @@
 </head>
 <body>
 
+<!-- LOCK -->
 <div id="lock">
   <div class="lock-box">
     <h2>🔒 ورود به سیستم</h2>
@@ -374,35 +531,40 @@
 
 <div id="app" style="display:none;">
 
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
-      <h1>📊 اضافه‌کار</h1>
-      <p>مدیریت پرسنل</p>
+      <span class="brand-icon">📊</span>
+      <div class="brand-text">
+        <h1>اضافه‌کار</h1>
+        <p>مدیریت پرسنل</p>
+      </div>
+      <button class="sidebar-toggle" onclick="toggleSidebar()" id="sidebar-toggle" title="جمع/باز کردن">⊟</button>
     </div>
     <nav class="sidebar-nav">
-      <button class="nav-item active" data-tab="kayfi" onclick="showTab('kayfi')">
+      <button class="nav-item active" data-tab="kayfi" onclick="showTab('kayfi')" title="کیفی">
         <span class="icon">🟦</span><span class="label">کیفی</span>
         <span class="badge-count" id="nav-count-kayfi">0</span>
       </button>
-      <button class="nav-item" data-tab="kammi" onclick="showTab('kammi')">
+      <button class="nav-item" data-tab="kammi" onclick="showTab('kammi')" title="کمی">
         <span class="icon">🟩</span><span class="label">کمی</span>
         <span class="badge-count" id="nav-count-kammi">0</span>
       </button>
-      <button class="nav-item" data-tab="merge" onclick="showTab('merge')">
+      <button class="nav-item" data-tab="merge" onclick="showTab('merge')" title="تجمیع">
         <span class="icon">🟨</span><span class="label">تجمیع</span>
         <span class="badge-count" id="nav-count-merge">0</span>
       </button>
-      <button class="nav-item" data-tab="stats" onclick="showTab('stats')">
+      <button class="nav-item" data-tab="stats" onclick="showTab('stats')" title="آمار">
         <span class="icon">🟥</span><span class="label">آمار کلی</span>
       </button>
     </nav>
     <div class="sidebar-footer">
-      <button onclick="openPasswordChange()">🔑 <span class="label">تغییر رمز</span></button>
-      <button onclick="lockApp()">🚪 <span class="label">خروج</span></button>
+      <button onclick="openPasswordChange()" title="تغییر رمز">🔑 <span class="label">تغییر رمز</span></button>
+      <button onclick="lockApp()" title="خروج">🚪 <span class="label">خروج</span></button>
     </div>
   </aside>
 
-  <main class="main-wrap">
+  <main class="main-wrap" id="main-wrap">
+
     <div class="top-bar">
       <button class="btn-import" onclick="openImport()">📂 ایمپورت اکسل</button>
       <button class="btn-export-imp" onclick="exportForReimport()">📤 خروجی قابل ایمپورت</button>
@@ -414,7 +576,6 @@
 
       <!-- ================= کیفی ================= -->
       <div id="kayfi" class="section active">
-
         <div class="bulk-adjust-box">
           <div class="bulk-header">
             <span class="bulk-title">⚡ افزایش/کاهش گروهی</span>
@@ -425,13 +586,13 @@
               <label>🎯 اعمال روی</label>
               <select id="bulk-filter-kayfi" onchange="updateBulkPreview('kayfi')">
                 <option value="all">همه ردیف‌ها</option>
-                <option value="hasValue" selected>فقط ردیف‌های دارای مقدار (اضافه‌کار گرفته)</option>
+                <option value="hasValue" selected>فقط ردیف‌های دارای مقدار</option>
                 <option value="above">فقط ساعت بالای ...</option>
                 <option value="below">فقط ساعت زیر ...</option>
               </select>
             </div>
             <div class="bulk-field" id="bulk-threshold-field-kayfi" style="display:none;">
-              <label>مقدار آستانه (ساعت)</label>
+              <label>آستانه (ساعت)</label>
               <input type="number" id="bulk-threshold-kayfi" value="10" step="any" min="0" oninput="updateBulkPreview('kayfi')">
             </div>
             <div class="bulk-field">
@@ -451,18 +612,17 @@
           </div>
           <div class="bulk-hint">💡 «فقط دارای مقدار» = کسانی که اضافه‌کار گرفته‌اند | «بالای X ساعت» = فقط از کسانی که ساعت نهایی‌شان بیشتر از X است</div>
         </div>
-
         <div class="toolbar">
           <button class="btn btn-add" onclick="addRow('kayfi')">➕ افزودن ردیف</button>
           <button class="btn btn-up" onclick="bulkRound('kayfi','up')">⬆ رند بالا</button>
           <button class="btn btn-down" onclick="bulkRound('kayfi','down')">⬇ رند پایین</button>
           <button class="btn btn-none" onclick="bulkRound('kayfi','none')">⊘ حذف رند</button>
-          <button class="btn btn-excel" onclick="exportExcel('kayfi')">📥 خروجی اکسل</button>
+          <button class="btn btn-excel" onclick="exportExcel('kayfi', false)">📥 خروجی اکسل</button>
+          <button class="btn btn-excel-nz" onclick="exportExcel('kayfi', true)">📥 خروجی بدون صفرها</button>
           <button class="btn btn-clear" onclick="clearAll('kayfi')">🗑 پاک کردن</button>
         </div>
         <div class="search-bar">
-          <input type="text" id="search-kayfi" placeholder="🔍 جستجو..."
-                 oninput="onSearch('kayfi', this.value)">
+          <input type="text" id="search-kayfi" placeholder="🔍 جستجو..." oninput="onSearch('kayfi', this.value)">
           <span class="info" id="info-kayfi">همه ردیف‌ها</span>
         </div>
         <div class="table-wrap">
@@ -502,7 +662,6 @@
 
       <!-- ================= کمی ================= -->
       <div id="kammi" class="section">
-
         <div class="bulk-adjust-box">
           <div class="bulk-header">
             <span class="bulk-title">⚡ افزایش/کاهش گروهی</span>
@@ -513,13 +672,13 @@
               <label>🎯 اعمال روی</label>
               <select id="bulk-filter-kammi" onchange="updateBulkPreview('kammi')">
                 <option value="all">همه ردیف‌ها</option>
-                <option value="hasValue" selected>فقط ردیف‌های دارای مقدار (اضافه‌کار گرفته)</option>
+                <option value="hasValue" selected>فقط ردیف‌های دارای مقدار</option>
                 <option value="above">فقط ساعت بالای ...</option>
                 <option value="below">فقط ساعت زیر ...</option>
               </select>
             </div>
             <div class="bulk-field" id="bulk-threshold-field-kammi" style="display:none;">
-              <label>مقدار آستانه (ساعت)</label>
+              <label>آستانه (ساعت)</label>
               <input type="number" id="bulk-threshold-kammi" value="10" step="any" min="0" oninput="updateBulkPreview('kammi')">
             </div>
             <div class="bulk-field">
@@ -539,18 +698,17 @@
           </div>
           <div class="bulk-hint">💡 «فقط دارای مقدار» = کسانی که اضافه‌کار گرفته‌اند | «بالای X ساعت» = فقط از کسانی که ساعت نهایی‌شان بیشتر از X است</div>
         </div>
-
         <div class="toolbar">
           <button class="btn btn-add" onclick="addRow('kammi')">➕ افزودن ردیف</button>
           <button class="btn btn-up" onclick="bulkRound('kammi','up')">⬆ رند بالا</button>
           <button class="btn btn-down" onclick="bulkRound('kammi','down')">⬇ رند پایین</button>
           <button class="btn btn-none" onclick="bulkRound('kammi','none')">⊘ حذف رند</button>
-          <button class="btn btn-excel" onclick="exportExcel('kammi')">📥 خروجی اکسل</button>
+          <button class="btn btn-excel" onclick="exportExcel('kammi', false)">📥 خروجی اکسل</button>
+          <button class="btn btn-excel-nz" onclick="exportExcel('kammi', true)">📥 خروجی بدون صفرها</button>
           <button class="btn btn-clear" onclick="clearAll('kammi')">🗑 پاک کردن</button>
         </div>
         <div class="search-bar">
-          <input type="text" id="search-kammi" placeholder="🔍 جستجو..."
-                 oninput="onSearch('kammi', this.value)">
+          <input type="text" id="search-kammi" placeholder="🔍 جستجو..." oninput="onSearch('kammi', this.value)">
           <span class="info" id="info-kammi">همه ردیف‌ها</span>
         </div>
         <div class="table-wrap">
@@ -589,14 +747,12 @@
       <!-- ================= تجمیع ================= -->
       <div id="merge" class="section">
         <div class="toolbar">
-          <button class="btn btn-excel" onclick="exportExcel('merge')">📥 خروجی اکسل (تجمیع)</button>
-          <span style="font-size:11px; color:var(--muted);">
-            🔗 ردیف‌های ادغام‌شده (بر اساس کد ملی) با رنگ بنفش مشخص شده‌اند
-          </span>
+          <button class="btn btn-excel" onclick="exportExcel('merge', false)">📥 خروجی اکسل</button>
+          <button class="btn btn-excel-nz" onclick="exportExcel('merge', true)">📥 خروجی بدون صفرها</button>
+          <span style="font-size:11px; color:var(--muted); margin-right:auto;">🔗 ردیف‌های ادغام‌شده با رنگ بنفش</span>
         </div>
         <div class="search-bar">
-          <input type="text" id="search-merge" placeholder="🔍 جستجو..."
-                 oninput="onSearch('merge', this.value)">
+          <input type="text" id="search-merge" placeholder="🔍 جستجو..." oninput="onSearch('merge', this.value)">
           <span class="info" id="info-merge">همه ردیف‌ها</span>
         </div>
         <div class="table-wrap">
@@ -610,7 +766,7 @@
               <th data-sort="position" onclick="sortBy('merge','position')">سمت <span class="sort-ind" id="si-merge-position"></span></th>
               <th data-sort="finalHours" onclick="sortBy('merge','finalHours')">ساعت نهایی <span class="sort-ind" id="si-merge-finalHours"></span></th>
               <th data-sort="finalAmount" onclick="sortBy('merge','finalAmount')">مبلغ نهایی <span class="sort-ind" id="si-merge-finalAmount"></span></th>
-              <th class="no-sort">جزئیات</th>
+              <th class="no-sort">جزئیات (کیفی / کمی)</th>
               <th data-sort="notes" onclick="sortBy('merge','notes')">📝 توضیحات <span class="sort-ind" id="si-merge-notes"></span></th>
             </tr></thead>
             <tbody></tbody>
@@ -624,6 +780,35 @@
 
       <!-- ================= آمار ================= -->
       <div id="stats" class="section">
+
+        <h3 style="margin:0 0 8px; font-size:13px; color:var(--primary-dark);">👥 افراد</h3>
+        <div class="stat-grid">
+          <div class="stat-card purple"><div class="stat-label">👥 کل ردیف‌های کیفی</div>
+            <div class="stat-value" id="st-k-count">0</div></div>
+          <div class="stat-card purple"><div class="stat-label">👥 کل ردیف‌های کمی</div>
+            <div class="stat-value" id="st-km-count">0</div></div>
+          <div class="stat-card" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border-right-color:#9333ea;">
+            <div class="stat-label">🔗 افراد یکتا (کد ملی)</div>
+            <div class="stat-value" id="st-unique-count">0</div></div>
+          <div class="stat-card" style="background:linear-gradient(135deg,#f5f3ff,#ede9fe);border-right-color:#7c3aed;">
+            <div class="stat-label">✨ افراد با هر دو نوع</div>
+            <div class="stat-value" id="st-both-count">0</div></div>
+        </div>
+
+        <h3 style="margin:12px 0 8px; font-size:13px; color:var(--primary-dark);">✅ افراد دارای اضافه‌کار (مبلغ نهایی > 0)</h3>
+        <div class="stat-grid">
+          <div class="stat-card green"><div class="stat-label">✅ افراد دارای اضافه‌کار کیفی</div>
+            <div class="stat-value" id="st-k-active">0</div></div>
+          <div class="stat-card green"><div class="stat-label">✅ افراد دارای اضافه‌کار کمی</div>
+            <div class="stat-value" id="st-km-active">0</div></div>
+          <div class="stat-card" style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-right-color:#059669;">
+            <div class="stat-label">🔗 افراد یکتا دارای اضافه‌کار</div>
+            <div class="stat-value" id="st-unique-active">0</div></div>
+          <div class="stat-card orange"><div class="stat-label">⭕ افراد بدون اضافه‌کار (صفر)</div>
+            <div class="stat-value" id="st-zero-count">0</div></div>
+        </div>
+
+        <h3 style="margin:12px 0 8px; font-size:13px; color:var(--primary-dark);">💰 مبالغ و ساعت‌ها</h3>
         <div class="stat-grid">
           <div class="stat-card"><div class="stat-label">💰 جمع مبلغ دلخواه (کیفی)</div>
             <div class="stat-value" id="st-k-amt">0 <span class="stat-unit">ریال</span></div></div>
@@ -641,23 +826,40 @@
             <div class="stat-value" id="st-total-amt">0 <span class="stat-unit">ریال</span></div></div>
           <div class="stat-card orange"><div class="stat-label">🧮 جمع کل ساعت نهایی</div>
             <div class="stat-value" id="st-total-hrs">0 <span class="stat-unit">ساعت</span></div></div>
-          <div class="stat-card purple"><div class="stat-label">👥 نفرات کیفی (ردیف)</div>
-            <div class="stat-value" id="st-k-count">0</div></div>
-          <div class="stat-card purple"><div class="stat-label">👥 نفرات کمی (ردیف)</div>
-            <div class="stat-value" id="st-km-count">0</div></div>
-          <div class="stat-card" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border-right-color:#9333ea;">
-            <div class="stat-label">🔗 افراد یکتا (بر اساس کد ملی)</div>
-            <div class="stat-value" id="st-unique-count">0</div></div>
-          <div class="stat-card" style="background:linear-gradient(135deg,#f5f3ff,#ede9fe);border-right-color:#7c3aed;">
-            <div class="stat-label">✨ افراد با هر دو نوع (کیفی + کمی)</div>
-            <div class="stat-value" id="st-both-count">0</div></div>
-          <div class="stat-card"><div class="stat-label">📊 میانگین ماخذ کیفی</div>
-            <div class="stat-value" id="st-k-avg">0 <span class="stat-unit">ریال</span></div></div>
-          <div class="stat-card"><div class="stat-label">📊 میانگین ماخذ کمی</div>
-            <div class="stat-value" id="st-km-avg">0 <span class="stat-unit">ریال</span></div></div>
         </div>
-        <div class="toolbar" style="justify-content:center;">
-          <button class="btn btn-excel" onclick="exportExcel('all')">📥 خروجی اکسل کامل</button>
+
+        <h3 style="margin:12px 0 8px; font-size:13px; color:var(--primary-dark);">📊 میانگین‌ها</h3>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-label">📊 میانگین ماخذ کیفی (ساده)</div>
+            <div class="stat-value" id="st-k-avg">0 <span class="stat-unit">ریال</span></div></div>
+          <div class="stat-card"><div class="stat-label">📊 میانگین ماخذ کمی (ساده)</div>
+            <div class="stat-value" id="st-km-avg">0 <span class="stat-unit">ریال</span></div></div>
+          <div class="stat-card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border-right-color:#f59e0b;">
+            <div class="stat-label">📊 میانگین ماخذ کیفی (وزنی)</div>
+            <div class="stat-value" id="st-k-avg-weighted">0 <span class="stat-unit">ریال</span></div></div>
+          <div class="stat-card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border-right-color:#f59e0b;">
+            <div class="stat-label">📊 میانگین ماخذ کمی (وزنی)</div>
+            <div class="stat-value" id="st-km-avg-weighted">0 <span class="stat-unit">ریال</span></div></div>
+          <div class="stat-card" style="background:linear-gradient(135deg,#fef2f2,#fee2e2);border-right-color:#dc2626;">
+            <div class="stat-label">📊 میانگین کل ماخذها (ساده)</div>
+            <div class="stat-value" id="st-avg-all">0 <span class="stat-unit">ریال</span></div></div>
+          <div class="stat-card" style="background:linear-gradient(135deg,#fef2f2,#fee2e2);border-right-color:#dc2626;">
+            <div class="stat-label">📊 میانگین کل ماخذ (وزنی)</div>
+            <div class="stat-value" id="st-avg-all-weighted">0 <span class="stat-unit">ریال</span></div></div>
+          <div class="stat-card" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border-right-color:#2563eb;">
+            <div class="stat-label">📊 میانگین مبلغ هر نفر (کیفی)</div>
+            <div class="stat-value" id="st-avg-per-k">0 <span class="stat-unit">ریال</span></div></div>
+          <div class="stat-card" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border-right-color:#2563eb;">
+            <div class="stat-label">📊 میانگین مبلغ هر نفر (کمی)</div>
+            <div class="stat-value" id="st-avg-per-km">0 <span class="stat-unit">ریال</span></div></div>
+          <div class="stat-card" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-right-color:#16a34a; grid-column: span 2;">
+            <div class="stat-label">📊 میانگین مبلغ هر نفر (کیفی + کمی — کل)</div>
+            <div class="stat-value" id="st-avg-per-all">0 <span class="stat-unit">ریال</span></div></div>
+        </div>
+
+        <div class="toolbar" style="justify-content:center; margin-top:12px;">
+          <button class="btn btn-excel" onclick="exportExcel('all', false)">📥 خروجی اکسل کامل</button>
+          <button class="btn btn-excel-nz" onclick="exportExcel('all', true)">📥 خروجی اکسل کامل بدون صفرها</button>
           <button class="btn btn-import2" onclick="exportForReimport()">📤 خروجی قابل ایمپورت</button>
         </div>
       </div>
@@ -676,7 +878,6 @@
     <div style="display:flex; gap:8px; margin-top:10px;">
       <button class="btn" style="background:#64748b;color:#fff;flex:1;padding:8px" onclick="downloadTemplate()">📋 دانلود قالب نمونه</button>
     </div>
-
     <h3>🎯 نوع پیش‌فرض برای ردیف‌های بدون نوع</h3>
     <div class="radio-group">
       <label class="checked" id="defk-kayfi-label">
@@ -689,7 +890,6 @@
         <input type="radio" name="def-type" value="skip" onchange="onDefTypeChange()"> ⏭ رد کردن
       </label>
     </div>
-
     <label>انتخاب فایل اکسل</label>
     <input type="file" id="import-file" accept=".xlsx,.xls,.csv">
     <label style="display:flex;align-items:center;gap:6px;font-weight:normal;margin-top:10px;">
@@ -706,7 +906,6 @@
 <div class="modal" id="modal-print">
   <div class="modal-box">
     <h2>🖨 تنظیمات چاپ</h2>
-
     <h3>📐 جهت صفحه</h3>
     <div class="orient-picker">
       <label class="checked" id="orient-portrait-label">
@@ -716,7 +915,6 @@
         <input type="radio" name="orient" value="landscape" onchange="onOrientChange()"> 📃 افقی
       </label>
     </div>
-
     <h3>🎯 بخش‌ها</h3>
     <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;">
       <label style="display:flex;align-items:center;gap:4px;font-weight:normal;"><input type="checkbox" id="pr-kayfi" checked style="width:auto;"> کیفی</label>
@@ -724,13 +922,11 @@
       <label style="display:flex;align-items:center;gap:4px;font-weight:normal;"><input type="checkbox" id="pr-merge" checked style="width:auto;"> تجمیع</label>
       <label style="display:flex;align-items:center;gap:4px;font-weight:normal;"><input type="checkbox" id="pr-stats" checked style="width:auto;"> آمار</label>
     </div>
-
     <h3>🚫 حذف ردیف‌های خالی</h3>
     <div class="chk-row">
       <input type="checkbox" id="pr-skip-zero" onchange="saveSkipZero(this.checked)">
       <label for="pr-skip-zero">🚫 ردیف‌های با مبلغ صفر چاپ نشوند</label>
     </div>
-
     <h3>📋 ستون‌های کیفی</h3>
     <div class="col-picker" id="cols-kayfi"></div>
     <div class="col-actions">
@@ -738,7 +934,6 @@
       <button onclick="toggleAllCols('kayfi', false)">✖ هیچ</button>
       <button onclick="resetCols('kayfi')">↺ بازگشت</button>
     </div>
-
     <h3>📋 ستون‌های کمی</h3>
     <div class="col-picker" id="cols-kammi"></div>
     <div class="col-actions">
@@ -746,7 +941,6 @@
       <button onclick="toggleAllCols('kammi', false)">✖ هیچ</button>
       <button onclick="resetCols('kammi')">↺ بازگشت</button>
     </div>
-
     <h3>📋 ستون‌های تجمیع</h3>
     <div class="col-picker" id="cols-merge"></div>
     <div class="col-actions">
@@ -754,13 +948,10 @@
       <button onclick="toggleAllCols('merge', false)">✖ هیچ</button>
       <button onclick="resetCols('merge')">↺ بازگشت</button>
     </div>
-
     <h3>📝 هدر (در همه صفحات)</h3>
     <textarea id="print-header-text" placeholder="شرکت نمونه&#10;گزارش اضافه‌کار"></textarea>
-
     <h3>📝 فوتر (در همه صفحات)</h3>
     <textarea id="print-footer-text" placeholder="تنظیم‌کننده: واحد مالی"></textarea>
-
     <div class="modal-actions">
       <button class="btn" style="background:#94a3b8;color:#fff;padding:8px 14px" onclick="closeModal('modal-print')">انصراف</button>
       <button class="btn btn-print2" style="padding:8px 14px" onclick="doPrint()">🖨 چاپ / PDF</button>
@@ -834,6 +1025,7 @@ const state = {
   printOrientation: localStorage.getItem('payroll_print_orient') || 'portrait',
   skipZero: localStorage.getItem('payroll_skip_zero') === 'true',
   defType: localStorage.getItem('payroll_def_type') || 'kayfi',
+  sidebarCollapsed: localStorage.getItem('sidebar_collapsed') === 'true',
   currentTab: 'kayfi',
   lastBulkSnapshot: {kayfi: null, kammi: null}
 };
@@ -897,12 +1089,31 @@ function isEmptyRow(rec, type){
   return c.finalAmount === 0 && c.finalHours === 0;
 }
 
-// ============ ادغام بر اساس کد ملی ============
-// ساخت لیست تجمیع‌شده: هر کد ملی یک ردیف (اگر هم کیفی و هم کمی داشته باشد)
-function getMergedList(){
-  const map = new Map();  // nationalId → {kayfi: [], kammi: []}
-  const noIdList = [];    // ردیف‌های بدون کد ملی جدا
+function toggleSidebar(){
+  state.sidebarCollapsed = !state.sidebarCollapsed;
+  localStorage.setItem('sidebar_collapsed', state.sidebarCollapsed ? 'true' : 'false');
+  applySidebarState();
+}
+function applySidebarState(){
+  const sidebar = document.getElementById('sidebar');
+  const mainWrap = document.getElementById('main-wrap');
+  const toggleBtn = document.getElementById('sidebar-toggle');
+  if(state.sidebarCollapsed){
+    sidebar.classList.add('collapsed');
+    mainWrap.classList.add('expanded');
+    toggleBtn.textContent = '⊞';
+    toggleBtn.title = 'باز کردن';
+  } else {
+    sidebar.classList.remove('collapsed');
+    mainWrap.classList.remove('expanded');
+    toggleBtn.textContent = '⊟';
+    toggleBtn.title = 'جمع کردن';
+  }
+}
 
+function getMergedList(){
+  const map = new Map();
+  const noIdList = [];
   const addToMap = (rec, type) => {
     const nid = (rec.nationalId || '').trim();
     if(!nid){ noIdList.push({rec, type}); return; }
@@ -916,84 +1127,84 @@ function getMergedList(){
   map.forEach((group, nid) => {
     const kayfiRows = group.kayfi;
     const kammiRows = group.kammi;
-    const allRows = [...kayfiRows.map(r => ({rec: r, type: 'kayfi'})), ...kammiRows.map(r => ({rec: r, type: 'kammi'}))];
     const hasKayfi = kayfiRows.length > 0;
     const hasKammi = kammiRows.length > 0;
-
-    let sumHrs = 0, sumAmt = 0, sumRawAmt = 0, sumFinalHrs = 0;
+    const allRows = [...kayfiRows.map(r => ({rec: r, type: 'kayfi'})), ...kammiRows.map(r => ({rec: r, type: 'kammi'}))];
+    let sumHrs = 0, sumAmt = 0;
     const notes = [];
-    let firstRec = allRows[0].rec;
-
+    const firstRec = allRows[0].rec;
     allRows.forEach(({rec, type}) => {
       const c = computeRow(rec, type);
-      sumHrs += c.finalHours;
-      sumAmt += c.finalAmount;
-      sumRawAmt += c.desiredAmount;
-      sumFinalHrs += c.finalHours;
+      sumHrs += c.finalHours; sumAmt += c.finalAmount;
       if(rec.notes && rec.notes.trim()) notes.push(rec.notes.trim());
     });
-
-    // نوع: 'both' | 'kayfi' | 'kammi'
-    const typeLabel = hasKayfi && hasKammi ? 'both' : (hasKayfi ? 'kayfi' : 'kammi');
-
     merged.push({
       nationalId: nid,
-      type: typeLabel,
+      type: hasKayfi && hasKammi ? 'both' : (hasKayfi ? 'kayfi' : 'kammi'),
       hasKayfi, hasKammi,
       firstName: firstRec.firstName || '',
       lastName: firstRec.lastName || '',
       position: firstRec.position || '',
-      finalHours: sumFinalHrs,
+      finalHours: sumHrs,
       finalAmount: sumAmt,
-      rawAmount: sumRawAmt,
       notes: notes.join(' | '),
       kayfiRows, kammiRows,
-      // برای ادغام‌نشده‌ها
-      singleRec: (allRows.length === 1) ? firstRec : null,
-      singleType: (allRows.length === 1) ? allRows[0].type : null,
       rowCount: allRows.length
     });
   });
-
-  // ردیف‌های بدون کد ملی
   noIdList.forEach(({rec, type}) => {
     const c = computeRow(rec, type);
     merged.push({
-      nationalId: '',
-      type: type,
-      hasKayfi: type === 'kayfi',
-      hasKammi: type === 'kammi',
-      firstName: rec.firstName || '',
-      lastName: rec.lastName || '',
+      nationalId: '', type,
+      hasKayfi: type === 'kayfi', hasKammi: type === 'kammi',
+      firstName: rec.firstName || '', lastName: rec.lastName || '',
       position: rec.position || '',
-      finalHours: c.finalHours,
-      finalAmount: c.finalAmount,
-      rawAmount: c.desiredAmount,
+      finalHours: c.finalHours, finalAmount: c.finalAmount,
       notes: rec.notes || '',
       kayfiRows: type === 'kayfi' ? [rec] : [],
       kammiRows: type === 'kammi' ? [rec] : [],
-      singleRec: rec,
-      singleType: type,
       rowCount: 1
     });
   });
-
   return merged;
 }
 
-// آمار افراد یکتا و هر دو نوع
 function getUniqueStats(){
   const set = new Set();
   const kayfiIds = new Set();
   const kammiIds = new Set();
-  state.kayfi.forEach(r => { const n = (r.nationalId || '').trim(); if(n){ set.add(n); kayfiIds.add(n); } });
-  state.kammi.forEach(r => { const n = (r.nationalId || '').trim(); if(n){ set.add(n); kammiIds.add(n); } });
+  const activeSet = new Set();
+  let zeroCount = 0;
+
+  state.kayfi.forEach(r => {
+    const n = (r.nationalId || '').trim();
+    const c = computeRow(r, 'kayfi');
+    if(n){ set.add(n); if(c.finalAmount > 0) { kayfiIds.add(n); } }
+    if(c.finalAmount > 0 && n) activeSet.add(n);
+    if(c.finalAmount === 0 && c.finalHours === 0) zeroCount++;
+  });
+  state.kammi.forEach(r => {
+    const n = (r.nationalId || '').trim();
+    const c = computeRow(r, 'kammi');
+    if(n){ set.add(n); if(c.finalAmount > 0) { kammiIds.add(n); } }
+    if(c.finalAmount > 0 && n) activeSet.add(n);
+    if(c.finalAmount === 0 && c.finalHours === 0) zeroCount++;
+  });
+
   let both = 0;
   kayfiIds.forEach(n => { if(kammiIds.has(n)) both++; });
-  return { unique: set.size, both };
+
+  return {
+    unique: set.size,
+    both,
+    kayfiActive: kayfiIds.size,
+    kammiActive: kammiIds.size,
+    uniqueActive: activeSet.size,
+    zeroCount
+  };
 }
 
-// ============ LOCK ============
+// LOCK
 function tryUnlock(){
   const inp = document.getElementById('lock-pass');
   const err = document.getElementById('lock-err');
@@ -1035,7 +1246,7 @@ function showTab(id){
   document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.querySelector(`.nav-item[data-tab="${id}"]`).classList.add('active');
-  const titles = {kayfi:'🟦 لیست کیفی', kammi:'🟩 لیست کمی', merge:'🟨 لیست تجمیع (ادغام‌شده)', stats:'🟥 آمار کلی'};
+  const titles = {kayfi:'🟦 لیست کیفی', kammi:'🟩 لیست کمی', merge:'🟨 لیست تجمیع', stats:'🟥 آمار کلی'};
   document.getElementById('page-title').textContent = titles[id] || '';
   if(id === 'merge') renderMerge();
   if(id === 'stats') renderStats();
@@ -1139,7 +1350,6 @@ function matchesSearch(rec, q, type){
   return hay.includes(q);
 }
 
-// ============ BULK ============
 function isRowEligible(rec, type, filterType, threshold){
   const c = computeRow(rec, type);
   if(filterType === 'all') return true;
@@ -1243,7 +1453,6 @@ function undoBulk(type){
   toast('↺ تغییر گروهی بازگردانده شد');
 }
 
-// ============ ROW OPS ============
 function addRow(type){
   const rec = {
     id: 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
@@ -1304,18 +1513,14 @@ function changeType(fromType, id, newType){
   toast(`✅ به لیست ${newType==='kayfi'?'کیفی':'کمی'} منتقل شد`);
 }
 
-// ============ دکمه کپی به بخش دیگر ============
 function copyToOther(type, id){
   const rec = state[type].find(r => r.id === id);
   if(!rec){ toast('❌ ردیف پیدا نشد'); return; }
   const otherType = type === 'kayfi' ? 'kammi' : 'kayfi';
   const otherLabel = otherType === 'kayfi' ? 'کیفی' : 'کمی';
-
   if(!rec.nationalId || !rec.nationalId.trim()){
     if(!confirm('⚠ این ردیف کد ملی ندارد. برای ادغام در تجمیع، کد ملی لازم است. ادامه می‌دهید؟')) return;
   }
-
-  // بررسی وجود تکراری
   const exists = state[otherType].find(r => {
     if(rec.nationalId && r.nationalId) return r.nationalId === rec.nationalId;
     return (r.firstName === rec.firstName && r.lastName === rec.lastName && r.firstName);
@@ -1323,29 +1528,20 @@ function copyToOther(type, id){
   if(exists){
     if(!confirm(`⚠ این شخص (${fullName(rec) || rec.nationalId}) قبلاً در لیست ${otherLabel} وجود دارد. نسخه جدید اضافه شود؟`)) return;
   }
-
   const rate = num(rec.rate);
   let newValue;
   if(otherType === 'kayfi'){
-    // مقصد کیفی: مقدار = مبلغ = ساعت × ماخذ
     const hours = num(rec.value);
     newValue = String(Math.round(hours * rate));
   } else {
-    // مقصد کمی: مقدار = ساعت = مبلغ / ماخذ
     const amount = num(rec.value);
     newValue = rate > 0 ? String(Math.round((amount/rate)*100)/100) : '';
   }
-
   const newRec = {
     id: 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
-    firstName: rec.firstName || '',
-    lastName: rec.lastName || '',
-    nationalId: rec.nationalId || '',
-    position: rec.position || '',
-    rate: rec.rate || '',
-    value: newValue,
-    round: rec.round || 'none',
-    notes: rec.notes || ''
+    firstName: rec.firstName || '', lastName: rec.lastName || '',
+    nationalId: rec.nationalId || '', position: rec.position || '',
+    rate: rec.rate || '', value: newValue, round: rec.round || 'none', notes: rec.notes || ''
   };
   state[otherType].push(newRec);
   save();
@@ -1353,11 +1549,9 @@ function copyToOther(type, id){
   updateNavCounts();
   updateBulkPreview(otherType);
   toast(`✅ نسخه‌ای در ${otherLabel} ساخته شد — حالا مقدارش را ویرایش کنید`);
-  // رفتن به تب دیگر
   setTimeout(() => showTab(otherType), 300);
 }
 
-// ============ RENDER TABLE ============
 function renderTable(type){
   const tbody = document.querySelector(`#tbl-${type} tbody`);
   const focusInfo = captureFocus();
@@ -1386,7 +1580,6 @@ function renderTable(type){
     }</td></tr>`;
   }
 
-  // بررسی اینکه آیا این ردیف در بخش دیگر هم وجود دارد (برای نشانگر)
   const otherType = type === 'kayfi' ? 'kammi' : 'kayfi';
   const otherIds = new Set(state[otherType].map(r => (r.nationalId||'').trim()).filter(x => x));
 
@@ -1401,7 +1594,6 @@ function renderTable(type){
     const roundClass = c.mode === 'up' ? 'up' : c.mode === 'down' ? 'down' : 'none';
     const tr = document.createElement('tr');
     if(isAlsoInOther) tr.className = 'merged-row';
-
     const copyTitle = `کپی به ${otherType === 'kayfi' ? 'کیفی' : 'کمی'}`;
     const copyIcon = isAlsoInOther ? '🔗' : '📋';
 
@@ -1530,23 +1722,20 @@ function clearAll(type){
   toast('✅ پاک شد');
 }
 
-// ============ MERGE (ادغام‌شده) ============
 function renderMerge(){
   const tbody = document.querySelector('#tbl-merge tbody');
   const q = state.search.merge;
   tbody.innerHTML = '';
-  let sumHrs = 0, sumAmt = 0, shown = 0;
+  let sumHrs = 0, sumAmt = 0;
   let all = getMergedList();
-
-  // فیلتر
+  all.forEach(item => { sumHrs += item.finalHours; sumAmt += item.finalAmount; });
+  const totalAll = all.length;
   if(q){
     all = all.filter(item => {
       const hay = [item.firstName, item.lastName, item.nationalId, item.position, item.notes].join(' ').toLowerCase();
       return hay.includes(q);
     });
   }
-
-  // مرتب‌سازی
   const s = state.sort.merge;
   if(s.field && s.dir){
     all.sort((a, b) => {
@@ -1556,11 +1745,6 @@ function renderMerge(){
       return s.dir === 'asc' ? cmp : -cmp;
     });
   }
-
-  // جمع کل (روی همه، نه فیلترشده)
-  getMergedList().forEach(item => { sumHrs += item.finalHours; sumAmt += item.finalAmount; });
-
-  const totalAll = getMergedList().length;
   const infoEl = document.getElementById('info-merge');
   if(infoEl) infoEl.textContent = q ? `${all.length} از ${totalAll} ردیف` : `${totalAll} ردیف`;
 
@@ -1569,13 +1753,11 @@ function renderMerge(){
   }
 
   all.forEach((item, idx) => {
-    shown++;
     let typeBadge;
     if(item.type === 'both') typeBadge = `<span class="badge badge-both">🔗 کیفی + کمی</span>`;
     else if(item.type === 'kayfi') typeBadge = `<span class="badge badge-k">کیفی</span>`;
     else typeBadge = `<span class="badge badge-km">کمی</span>`;
-
-    let details = '';
+    let details = `<span style="font-size:10px; color:#94a3b8;">—</span>`;
     if(item.hasKayfi && item.hasKammi){
       const kHrs = item.kayfiRows.reduce((s, r) => s + computeRow(r, 'kayfi').finalHours, 0);
       const kAmt = item.kayfiRows.reduce((s, r) => s + computeRow(r, 'kayfi').finalAmount, 0);
@@ -1583,13 +1765,9 @@ function renderMerge(){
       const kmAmt = item.kammiRows.reduce((s, r) => s + computeRow(r, 'kammi').finalAmount, 0);
       details = `<span style="font-size:10px; color:#64748b;">
         <span style="color:#b45309">کیفی:</span> ${fmt(kHrs)}س / ${fmt(kAmt)}ر
-        <br>
-        <span style="color:#1d4ed8">کمی:</span> ${fmt(kmHrs)}س / ${fmt(kmAmt)}ر
+        <br><span style="color:#1d4ed8">کمی:</span> ${fmt(kmHrs)}س / ${fmt(kmAmt)}ر
       </span>`;
-    } else {
-      details = `<span style="font-size:10px; color:#94a3b8;">—</span>`;
     }
-
     const trClass = item.type === 'both' ? 'merged-row' : '';
     tbody.innerHTML += `<tr class="${trClass}">
       <td>${idx+1}</td>
@@ -1610,21 +1788,46 @@ function renderMerge(){
 }
 
 function renderStats(){
-  let kAmt=0, kFinal=0, kHrs=0, kDiff=0, kRateSum=0, kRateCount=0;
+  let kAmt=0, kFinal=0, kHrs=0, kDiff=0, kRateSum=0, kRateCount=0, kRateWSum=0, kRateWCount=0;
   state.kayfi.forEach(r => {
     const c = computeRow(r, 'kayfi');
     kAmt += c.desiredAmount; kFinal += c.finalAmount;
     kHrs += c.finalHours; kDiff += c.diff;
     if(c.rate>0){ kRateSum += c.rate; kRateCount++; }
+    if(c.rate>0 && c.finalHours>0){ kRateWSum += c.rate * c.finalHours; kRateWCount += c.finalHours; }
   });
-  let kmAmt=0, kmHrs=0, kmRateSum=0, kmRateCount=0;
+  let kmAmt=0, kmHrs=0, kmRateSum=0, kmRateCount=0, kmRateWSum=0, kmRateWCount=0;
   state.kammi.forEach(r => {
     const c = computeRow(r, 'kammi');
     kmAmt += c.finalAmount; kmHrs += c.finalHours;
     if(c.rate>0){ kmRateSum += c.rate; kmRateCount++; }
+    if(c.rate>0 && c.finalHours>0){ kmRateWSum += c.rate * c.finalHours; kmRateWCount += c.finalHours; }
   });
+
   const totalAmt = kFinal + kmAmt, totalHrs = kHrs + kmHrs;
   const uniqueStats = getUniqueStats();
+
+  const allRates = [];
+  state.kayfi.forEach(r => { if(num(r.rate)>0) allRates.push(num(r.rate)); });
+  state.kammi.forEach(r => { if(num(r.rate)>0) allRates.push(num(r.rate)); });
+  const avgAll = allRates.length ? allRates.reduce((a,b)=>a+b,0) / allRates.length : 0;
+  const allWSum = kRateWSum + kmRateWSum;
+  const allWCount = kRateWCount + kmRateWCount;
+  const avgAllWeighted = allWCount > 0 ? allWSum / allWCount : 0;
+
+  const kActiveCount = uniqueStats.kayfiActive;
+  const kmActiveCount = uniqueStats.kammiActive;
+  const uniqueActiveCount = uniqueStats.uniqueActive;
+  const avgPerAll = uniqueActiveCount > 0 ? totalAmt / uniqueActiveCount : 0;
+
+  document.getElementById('st-k-count').textContent = state.kayfi.length;
+  document.getElementById('st-km-count').textContent = state.kammi.length;
+  document.getElementById('st-unique-count').textContent = uniqueStats.unique;
+  document.getElementById('st-both-count').textContent = uniqueStats.both;
+  document.getElementById('st-k-active').textContent = kActiveCount;
+  document.getElementById('st-km-active').textContent = kmActiveCount;
+  document.getElementById('st-unique-active').textContent = uniqueActiveCount;
+  document.getElementById('st-zero-count').textContent = uniqueStats.zeroCount;
   document.getElementById('st-k-amt').innerHTML = fmt(kAmt) + ' <span class="stat-unit">ریال</span>';
   document.getElementById('st-k-final').innerHTML = fmt(kFinal) + ' <span class="stat-unit">ریال</span>';
   document.getElementById('st-k-hrs').innerHTML = fmt(kHrs) + ' <span class="stat-unit">ساعت</span>';
@@ -1633,12 +1836,15 @@ function renderStats(){
   document.getElementById('st-km-hrs').innerHTML = fmt(kmHrs) + ' <span class="stat-unit">ساعت</span>';
   document.getElementById('st-total-amt').innerHTML = fmt(totalAmt) + ' <span class="stat-unit">ریال</span>';
   document.getElementById('st-total-hrs').innerHTML = fmt(totalHrs) + ' <span class="stat-unit">ساعت</span>';
-  document.getElementById('st-k-count').textContent = state.kayfi.length;
-  document.getElementById('st-km-count').textContent = state.kammi.length;
-  document.getElementById('st-unique-count').textContent = uniqueStats.unique;
-  document.getElementById('st-both-count').textContent = uniqueStats.both;
   document.getElementById('st-k-avg').innerHTML = fmt(kRateCount ? kRateSum/kRateCount : 0) + ' <span class="stat-unit">ریال</span>';
   document.getElementById('st-km-avg').innerHTML = fmt(kmRateCount ? kmRateSum/kmRateCount : 0) + ' <span class="stat-unit">ریال</span>';
+  document.getElementById('st-k-avg-weighted').innerHTML = fmt(kRateWCount ? kRateWSum/kRateWCount : 0) + ' <span class="stat-unit">ریال</span>';
+  document.getElementById('st-km-avg-weighted').innerHTML = fmt(kmRateWCount ? kmRateWSum/kmRateWCount : 0) + ' <span class="stat-unit">ریال</span>';
+  document.getElementById('st-avg-all').innerHTML = fmt(avgAll) + ' <span class="stat-unit">ریال</span>';
+  document.getElementById('st-avg-all-weighted').innerHTML = fmt(avgAllWeighted) + ' <span class="stat-unit">ریال</span>';
+  document.getElementById('st-avg-per-k').innerHTML = fmt(kActiveCount ? kFinal/kActiveCount : 0) + ' <span class="stat-unit">ریال</span>';
+  document.getElementById('st-avg-per-km').innerHTML = fmt(kmActiveCount ? kmAmt/kmActiveCount : 0) + ' <span class="stat-unit">ریال</span>';
+  document.getElementById('st-avg-per-all').innerHTML = fmt(avgPerAll) + ' <span class="stat-unit">ریال</span>';
 }
 
 function downloadTemplate(){
@@ -1755,26 +1961,30 @@ function doImport(){
   reader.readAsArrayBuffer(file);
 }
 
-function buildSheetData(type){
+function buildSheetData(type, skipZero){
   const data = [];
   const roundLabel = m => m==='up'?'بالا':m==='down'?'پایین':'بدون';
   if(type === 'kayfi'){
     data.push(['ردیف','نام','نام خانوادگی','کد ملی','سمت','ماخذ','مبلغ دلخواه','ساعت خام','رند','ساعت نهایی','مبلغ نهایی','اختلاف','توضیحات']);
-    let sDes=0, sRaw=0, sFinH=0, sFinA=0, sDiff=0;
-    state.kayfi.forEach((r, i) => {
+    let sDes=0, sRaw=0, sFinH=0, sFinA=0, sDiff=0, idx=0;
+    state.kayfi.forEach((r) => {
       const c = computeRow(r, 'kayfi');
+      if(skipZero && c.finalAmount === 0 && c.finalHours === 0) return;
+      idx++;
       sDes+=c.desiredAmount; sRaw+=c.rawHours; sFinH+=c.finalHours; sFinA+=c.finalAmount; sDiff+=c.diff;
-      data.push([i+1, r.firstName||'', r.lastName||'', r.nationalId||'', r.position||'', c.rate, c.desiredAmount,
+      data.push([idx, r.firstName||'', r.lastName||'', r.nationalId||'', r.position||'', c.rate, c.desiredAmount,
                  Math.round(c.rawHours*100)/100, roundLabel(c.mode), c.finalHours, c.finalAmount, c.diff, r.notes||'']);
     });
     data.push(['','','','','','جمع کل', sDes, Math.round(sRaw*100)/100, '', sFinH, sFinA, sDiff, '']);
   } else if(type === 'kammi'){
     data.push(['ردیف','نام','نام خانوادگی','کد ملی','سمت','ماخذ','ساعت ورودی','رند','ساعت نهایی','مبلغ نهایی','اختلاف','توضیحات']);
-    let sRaw=0, sFinH=0, sFinA=0, sDiff=0;
-    state.kammi.forEach((r, i) => {
+    let sRaw=0, sFinH=0, sFinA=0, sDiff=0, idx=0;
+    state.kammi.forEach((r) => {
       const c = computeRow(r, 'kammi');
+      if(skipZero && c.finalAmount === 0 && c.finalHours === 0) return;
+      idx++;
       sRaw+=c.rawHours; sFinH+=c.finalHours; sFinA+=c.finalAmount; sDiff+=c.diff;
-      data.push([i+1, r.firstName||'', r.lastName||'', r.nationalId||'', r.position||'', c.rate, c.rawHours,
+      data.push([idx, r.firstName||'', r.lastName||'', r.nationalId||'', r.position||'', c.rate, c.rawHours,
                  roundLabel(c.mode), c.finalHours, c.finalAmount, c.diff, r.notes||'']);
     });
     data.push(['','','','','','جمع کل', Math.round(sRaw*100)/100, '', sFinH, sFinA, sDiff, '']);
@@ -1782,6 +1992,7 @@ function buildSheetData(type){
     data.push(['#','نوع','نام','نام خانوادگی','کد ملی','سمت','ساعت کیفی','مبلغ کیفی','ساعت کمی','مبلغ کمی','جمع ساعت','جمع مبلغ','توضیحات']);
     let idx=0, sH=0, sA=0;
     getMergedList().forEach(item => {
+      if(skipZero && item.finalAmount === 0 && item.finalHours === 0) return;
       const kH = item.kayfiRows.reduce((s, r) => s + computeRow(r, 'kayfi').finalHours, 0);
       const kA = item.kayfiRows.reduce((s, r) => s + computeRow(r, 'kayfi').finalAmount, 0);
       const kmH = item.kammiRows.reduce((s, r) => s + computeRow(r, 'kammi').finalHours, 0);
@@ -1797,35 +2008,62 @@ function buildSheetData(type){
 }
 
 function buildStatsData(){
-  let kAmt=0, kFinal=0, kHrs=0, kDiff=0;
+  let kAmt=0, kFinal=0, kHrs=0, kDiff=0, kRateSum=0, kRateCount=0, kRateWSum=0, kRateWCount=0;
   state.kayfi.forEach(r => {
     const c = computeRow(r, 'kayfi');
     kAmt += c.desiredAmount; kFinal += c.finalAmount; kHrs += c.finalHours; kDiff += c.diff;
+    if(c.rate>0){ kRateSum += c.rate; kRateCount++; }
+    if(c.rate>0 && c.finalHours>0){ kRateWSum += c.rate*c.finalHours; kRateWCount += c.finalHours; }
   });
-  let kmAmt=0, kmHrs=0;
+  let kmAmt=0, kmHrs=0, kmRateSum=0, kmRateCount=0, kmRateWSum=0, kmRateWCount=0;
   state.kammi.forEach(r => {
     const c = computeRow(r, 'kammi');
     kmAmt += c.finalAmount; kmHrs += c.finalHours;
+    if(c.rate>0){ kmRateSum += c.rate; kmRateCount++; }
+    if(c.rate>0 && c.finalHours>0){ kmRateWSum += c.rate*c.finalHours; kmRateWCount += c.finalHours; }
   });
   const uniqueStats = getUniqueStats();
+  const allRates = [];
+  state.kayfi.forEach(r => { if(num(r.rate)>0) allRates.push(num(r.rate)); });
+  state.kammi.forEach(r => { if(num(r.rate)>0) allRates.push(num(r.rate)); });
+  const avgAll = allRates.length ? allRates.reduce((a,b)=>a+b,0) / allRates.length : 0;
+  const avgAllWeighted = (kRateWCount+kmRateWCount) > 0 ? (kRateWSum+kmRateWSum)/(kRateWCount+kmRateWCount) : 0;
+  const totalAmt = kFinal + kmAmt;
+  const avgPerAll = uniqueStats.uniqueActive > 0 ? totalAmt / uniqueStats.uniqueActive : 0;
   return [
     ['عنوان','مقدار'],
-    ['جمع مبلغ دلخواه کیفی (قبل از رند)', kAmt],
-    ['جمع مبلغ نهایی کیفی (پرداختی)', kFinal],
+    ['— افراد —',''],
+    ['کل ردیف‌های کیفی', state.kayfi.length],
+    ['کل ردیف‌های کمی', state.kammi.length],
+    ['افراد یکتا (کد ملی)', uniqueStats.unique],
+    ['افراد با هر دو نوع (کیفی+کمی)', uniqueStats.both],
+    ['افراد دارای اضافه‌کار کیفی', uniqueStats.kayfiActive],
+    ['افراد دارای اضافه‌کار کمی', uniqueStats.kammiActive],
+    ['افراد یکتا دارای اضافه‌کار', uniqueStats.uniqueActive],
+    ['ردیف‌های بدون اضافه‌کار (صفر)', uniqueStats.zeroCount],
+    ['— مبالغ —',''],
+    ['جمع مبلغ دلخواه کیفی', kAmt],
+    ['جمع مبلغ نهایی کیفی', kFinal],
     ['جمع ساعت نهایی کیفی', kHrs],
     ['اختلاف رند کیفی', kDiff],
     ['جمع مبلغ نهایی کمی', kmAmt],
     ['جمع ساعت نهایی کمی', kmHrs],
-    ['جمع کل مبلغ نهایی (پرداختی)', kFinal + kmAmt],
+    ['جمع کل مبلغ نهایی', totalAmt],
     ['جمع کل ساعت نهایی', kHrs + kmHrs],
-    ['تعداد ردیف‌های کیفی', state.kayfi.length],
-    ['تعداد ردیف‌های کمی', state.kammi.length],
-    ['تعداد افراد یکتا (کد ملی)', uniqueStats.unique],
-    ['افراد با هر دو نوع (کیفی + کمی)', uniqueStats.both],
+    ['— میانگین‌ها —',''],
+    ['میانگین ماخذ کیفی (ساده)', kRateCount ? kRateSum/kRateCount : 0],
+    ['میانگین ماخذ کمی (ساده)', kmRateCount ? kmRateSum/kmRateCount : 0],
+    ['میانگین ماخذ کیفی (وزنی)', kRateWCount ? kRateWSum/kRateWCount : 0],
+    ['میانگین ماخذ کمی (وزنی)', kmRateWCount ? kmRateWSum/kmRateWCount : 0],
+    ['میانگین کل ماخذها (ساده)', avgAll],
+    ['میانگین کل ماخذ (وزنی)', avgAllWeighted],
+    ['میانگین مبلغ هر نفر کیفی', uniqueStats.kayfiActive ? kFinal/uniqueStats.kayfiActive : 0],
+    ['میانگین مبلغ هر نفر کمی', uniqueStats.kammiActive ? kmAmt/uniqueStats.kammiActive : 0],
+    ['میانگین مبلغ هر نفر (کیفی + کمی)', avgPerAll],
   ];
 }
 
-function exportExcel(type){
+function exportExcel(type, skipZero){
   if(typeof XLSX === 'undefined'){ toast('❌ کتابخانه Excel لود نشد'); return; }
   const wb = XLSX.utils.book_new();
   const add = (data, name) => {
@@ -1833,18 +2071,19 @@ function exportExcel(type){
     ws['!cols'] = data[0].map(() => ({wch: 15}));
     XLSX.utils.book_append_sheet(wb, ws, name);
   };
+  const suffix = skipZero ? '_بدون_صفر' : '';
   if(type === 'all'){
-    add(buildSheetData('kayfi'), 'کیفی');
-    add(buildSheetData('kammi'), 'کمی');
-    add(buildSheetData('merge'), 'تجمیع');
+    add(buildSheetData('kayfi', skipZero), 'کیفی');
+    add(buildSheetData('kammi', skipZero), 'کمی');
+    add(buildSheetData('merge', skipZero), 'تجمیع');
     add(buildStatsData(), 'آمار');
-    XLSX.writeFile(wb, `اضافه_کار_کامل_${new Date().toLocaleDateString('fa-IR').replace(/\//g,'-')}.xlsx`);
+    XLSX.writeFile(wb, `اضافه_کار_کامل${suffix}_${new Date().toLocaleDateString('fa-IR').replace(/\//g,'-')}.xlsx`);
   } else {
     const names = {kayfi:'کیفی', kammi:'کمی', merge:'تجمیع'};
-    add(buildSheetData(type), names[type]);
-    XLSX.writeFile(wb, `اضافه_کار_${names[type]}.xlsx`);
+    add(buildSheetData(type, skipZero), names[type]);
+    XLSX.writeFile(wb, `اضافه_کار_${names[type]}${suffix}.xlsx`);
   }
-  toast('✅ فایل اکسل دانلود شد');
+  toast(`✅ فایل اکسل${skipZero ? ' (بدون صفرها)' : ''} دانلود شد`);
 }
 
 function exportForReimport(){
@@ -1945,7 +2184,7 @@ function doPrint(){
     styleEl.id = 'dynamic-print-style';
     document.head.appendChild(styleEl);
   }
-  styleEl.textContent = `@media print { @page { size: A4 ${orient}; margin: 12mm 10mm; } }`;
+  styleEl.textContent = `@media print { @page { size: A4 ${orient}; margin: 20mm 10mm 18mm 10mm; } }`;
   const area = document.getElementById('print-area');
   let headerHtml = '';
   if(h.trim()){
@@ -1963,23 +2202,23 @@ function doPrint(){
   let bodyHtml = '';
   if(showK && state.kayfi.length){
     const tbl = buildPrintTable('kayfi');
-    if(tbl) bodyHtml += `<h3>🟦 لیست کیفی</h3>` + tbl;
+    if(tbl) bodyHtml += `<div class="print-section"><h3>🟦 لیست کیفی</h3>${tbl}</div>`;
   }
   if(showKM && state.kammi.length){
     const tbl = buildPrintTable('kammi');
-    if(tbl) bodyHtml += `<h3>🟩 لیست کمی</h3>` + tbl;
+    if(tbl) bodyHtml += `<div class="print-section"><h3>🟩 لیست کمی</h3>${tbl}</div>`;
   }
   if(showMerge){
     const tbl = buildMergePrintTable();
-    if(tbl) bodyHtml += `<h3>🟨 لیست تجمیع (ادغام‌شده)</h3>` + tbl;
+    if(tbl) bodyHtml += `<div class="print-section"><h3>🟨 لیست تجمیع (ادغام‌شده)</h3>${tbl}</div>`;
   }
   if(showStats){
-    bodyHtml += `<h3>🟥 آمار کلی</h3>` + buildStatsPrintTable();
+    bodyHtml += `<div class="print-section"><h3>🟥 آمار کلی</h3>${buildStatsPrintTable()}</div>`;
   }
   if(!bodyHtml) bodyHtml = '<p style="text-align:center;color:#999;padding:40px;">داده‌ای برای چاپ وجود ندارد</p>';
   area.innerHTML = headerHtml + footerHtml + `<div class="print-body">${bodyHtml}</div>`;
   closeModal('modal-print');
-  setTimeout(() => window.print(), 150);
+  setTimeout(() => window.print(), 200);
 }
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2047,7 +2286,7 @@ function buildPrintTable(type){
       default: return '<td></td>';
     }
   }).join('');
-  let note = skipped > 0 ? `<p style="font-size:9px;color:#666;margin:2px 0 6px;">⚠ ${skipped} ردیف بدون اضافه‌کار حذف شد</p>` : '';
+  let note = skipped > 0 ? `<p style="font-size:8px;color:#666;margin:1px 0 4px;">⚠ ${skipped} ردیف بدون اضافه‌کار حذف شد</p>` : '';
   return `<table>
     <thead><tr>${headerRow}</tr></thead>
     <tbody>${bodyRows}</tbody>
@@ -2103,34 +2342,61 @@ function buildMergePrintTable(){
   </table>`;
 }
 function buildStatsPrintTable(){
-  let kAmt=0, kFinal=0, kHrs=0, kDiff=0;
+  let kAmt=0, kFinal=0, kHrs=0, kDiff=0, kRateSum=0, kRateCount=0, kRateWSum=0, kRateWCount=0;
   state.kayfi.forEach(r => {
     const c = computeRow(r, 'kayfi');
     kAmt += c.desiredAmount; kFinal += c.finalAmount; kHrs += c.finalHours; kDiff += c.diff;
+    if(c.rate>0){ kRateSum += c.rate; kRateCount++; }
+    if(c.rate>0 && c.finalHours>0){ kRateWSum += c.rate*c.finalHours; kRateWCount += c.finalHours; }
   });
-  let kmAmt=0, kmHrs=0;
+  let kmAmt=0, kmHrs=0, kmRateSum=0, kmRateCount=0, kmRateWSum=0, kmRateWCount=0;
   state.kammi.forEach(r => {
     const c = computeRow(r, 'kammi');
     kmAmt += c.finalAmount; kmHrs += c.finalHours;
+    if(c.rate>0){ kmRateSum += c.rate; kmRateCount++; }
+    if(c.rate>0 && c.finalHours>0){ kmRateWSum += c.rate*c.finalHours; kmRateWCount += c.finalHours; }
   });
   const uniqueStats = getUniqueStats();
+  const allRates = [];
+  state.kayfi.forEach(r => { if(num(r.rate)>0) allRates.push(num(r.rate)); });
+  state.kammi.forEach(r => { if(num(r.rate)>0) allRates.push(num(r.rate)); });
+  const avgAll = allRates.length ? allRates.reduce((a,b)=>a+b,0) / allRates.length : 0;
+  const avgAllWeighted = (kRateWCount+kmRateWCount) > 0 ? (kRateWSum+kmRateWSum)/(kRateWCount+kmRateWCount) : 0;
+  const totalAmt = kFinal + kmAmt;
+  const avgPerAll = uniqueStats.uniqueActive > 0 ? totalAmt / uniqueStats.uniqueActive : 0;
   const rows = [
-    ['جمع مبلغ دلخواه کیفی (قبل از رند)', fmt(kAmt)+' ریال'],
-    ['جمع مبلغ نهایی کیفی (پرداختی)', fmt(kFinal)+' ریال'],
+    ['— افراد —',''],
+    ['کل ردیف‌های کیفی', state.kayfi.length],
+    ['کل ردیف‌های کمی', state.kammi.length],
+    ['افراد یکتا (کد ملی)', uniqueStats.unique],
+    ['افراد با هر دو نوع', uniqueStats.both],
+    ['افراد دارای اضافه‌کار کیفی', uniqueStats.kayfiActive],
+    ['افراد دارای اضافه‌کار کمی', uniqueStats.kammiActive],
+    ['افراد یکتا دارای اضافه‌کار', uniqueStats.uniqueActive],
+    ['ردیف‌های بدون اضافه‌کار (صفر)', uniqueStats.zeroCount],
+    ['— مبالغ —',''],
+    ['جمع مبلغ دلخواه کیفی', fmt(kAmt)+' ریال'],
+    ['جمع مبلغ نهایی کیفی', fmt(kFinal)+' ریال'],
     ['جمع ساعت نهایی کیفی', fmt(kHrs)+' ساعت'],
     ['اختلاف رند کیفی', fmt(kDiff)+' ریال'],
     ['جمع مبلغ نهایی کمی', fmt(kmAmt)+' ریال'],
     ['جمع ساعت نهایی کمی', fmt(kmHrs)+' ساعت'],
-    ['جمع کل مبلغ نهایی (پرداختی)', fmt(kFinal+kmAmt)+' ریال'],
+    ['جمع کل مبلغ نهایی', fmt(totalAmt)+' ریال'],
     ['جمع کل ساعت نهایی', fmt(kHrs+kmHrs)+' ساعت'],
-    ['تعداد ردیف‌های کیفی', state.kayfi.length],
-    ['تعداد ردیف‌های کمی', state.kammi.length],
-    ['تعداد افراد یکتا (کد ملی)', uniqueStats.unique],
-    ['افراد با هر دو نوع (کیفی + کمی)', uniqueStats.both],
+    ['— میانگین‌ها —',''],
+    ['میانگین ماخذ کیفی (ساده)', fmt(kRateCount ? kRateSum/kRateCount : 0)+' ریال'],
+    ['میانگین ماخذ کمی (ساده)', fmt(kmRateCount ? kmRateSum/kmRateCount : 0)+' ریال'],
+    ['میانگین ماخذ کیفی (وزنی)', fmt(kRateWCount ? kRateWSum/kRateWCount : 0)+' ریال'],
+    ['میانگین ماخذ کمی (وزنی)', fmt(kmRateWCount ? kmRateWSum/kmRateWCount : 0)+' ریال'],
+    ['میانگین کل ماخذها (ساده)', fmt(avgAll)+' ریال'],
+    ['میانگین کل ماخذ (وزنی)', fmt(avgAllWeighted)+' ریال'],
+    ['میانگین مبلغ هر نفر کیفی', fmt(uniqueStats.kayfiActive ? kFinal/uniqueStats.kayfiActive : 0)+' ریال'],
+    ['میانگین مبلغ هر نفر کمی', fmt(uniqueStats.kammiActive ? kmAmt/uniqueStats.kammiActive : 0)+' ریال'],
+    ['میانگین مبلغ هر نفر (کیفی + کمی)', fmt(avgPerAll)+' ریال'],
   ];
-  return `<table>
+  return `<table class="stats-table">
     <thead><tr><th>عنوان</th><th>مقدار</th></tr></thead>
-    <tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody>
+    <tbody>${rows.map(r => `<tr><td style="text-align:right;">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody>
   </table>`;
 }
 
@@ -2141,6 +2407,7 @@ function toast(msg){
   setTimeout(() => el.classList.remove('show'), 4000);
 }
 function initRender(){
+  applySidebarState();
   renderTable('kayfi');
   renderTable('kammi');
   updateSortIndicators('kayfi');
