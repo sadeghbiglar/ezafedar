@@ -51,6 +51,7 @@
     --sidebar-bg:#0f172a; --sidebar-hover:#1e293b; --sidebar-active:#2563eb;
     --up:#dc2626; --down:#0891b2; --none:#64748b;
     --sidebar-w: 240px;
+    --merge-purple:#9333ea;
   }
   *{box-sizing:border-box; font-family:'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;}
   html, body{margin:0; padding:0; height:100%;}
@@ -194,6 +195,8 @@
   th.no-sort{cursor:default;}
   th.no-sort:hover{background:#f8fafc; color:var(--muted);}
   td{padding:4px; border-bottom:1px solid var(--border); text-align:center;}
+  tr.merged-row{background:#faf5ff;}
+  tr.merged-row td{border-bottom:1px solid #e9d5ff;}
   input, select{width:100%; padding:5px 6px; border:1px solid var(--border); border-radius:4px;
         font-size:12px; text-align:center; transition:.15s; background:#fff; font-family:inherit;}
   input:focus, select:focus{outline:none; border-color:var(--primary); box-shadow:0 0 0 2px rgba(37,99,235,.15);}
@@ -215,6 +218,8 @@
   .diff.neg{background:#cffafe; color:#155e75;}
   .diff.zero{background:#f1f5f9; color:#64748b;}
   .del-row{background:transparent; color:var(--danger); border:none; cursor:pointer; font-size:16px; font-weight:bold;}
+  .copy-row{background:transparent; color:var(--merge-purple); border:none; cursor:pointer; font-size:14px; font-weight:bold; margin-left:2px;}
+  .copy-row:hover{transform:scale(1.2);}
   .total-row{background:#fef3c7; font-weight:700;}
   .total-row td{padding:8px 4px; font-size:12px;}
   .stat-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:10px; margin-bottom:12px;}
@@ -230,6 +235,7 @@
   .badge{display:inline-block; padding:1px 7px; border-radius:10px; font-size:10px; font-weight:600;}
   .badge-k{background:#fef3c7; color:#92400e;}
   .badge-km{background:#dbeafe; color:#1e40af;}
+  .badge-both{background:linear-gradient(135deg,#9333ea,#7c3aed); color:#fff;}
   .badge-up{background:#fee2e2; color:#991b1b;}
   .badge-down{background:#cffafe; color:#155e75;}
   .badge-none{background:#f1f5f9; color:#475569;}
@@ -475,8 +481,8 @@
               <th data-sort="finalHours" onclick="sortBy('kayfi','finalHours')" style="width:75px">ساعت نهایی <span class="sort-ind" id="si-kayfi-finalHours"></span></th>
               <th data-sort="finalAmount" onclick="sortBy('kayfi','finalAmount')" style="width:100px">مبلغ نهایی <span class="sort-ind" id="si-kayfi-finalAmount"></span></th>
               <th data-sort="diff" onclick="sortBy('kayfi','diff')" style="width:75px">اختلاف <span class="sort-ind" id="si-kayfi-diff"></span></th>
-              <th data-sort="notes" onclick="sortBy('kayfi','notes')" style="width:130px">📝 توضیحات <span class="sort-ind" id="si-kayfi-notes"></span></th>
-              <th class="no-sort" style="width:30px"></th>
+              <th data-sort="notes" onclick="sortBy('kayfi','notes')" style="width:120px">📝 توضیحات <span class="sort-ind" id="si-kayfi-notes"></span></th>
+              <th class="no-sort" style="width:55px">عملیات</th>
             </tr></thead>
             <tbody></tbody>
             <tfoot><tr class="total-row">
@@ -562,8 +568,8 @@
               <th data-sort="finalHours" onclick="sortBy('kammi','finalHours')" style="width:75px">ساعت نهایی <span class="sort-ind" id="si-kammi-finalHours"></span></th>
               <th data-sort="finalAmount" onclick="sortBy('kammi','finalAmount')" style="width:100px">مبلغ نهایی <span class="sort-ind" id="si-kammi-finalAmount"></span></th>
               <th data-sort="diff" onclick="sortBy('kammi','diff')" style="width:75px">اختلاف <span class="sort-ind" id="si-kammi-diff"></span></th>
-              <th data-sort="notes" onclick="sortBy('kammi','notes')" style="width:130px">📝 توضیحات <span class="sort-ind" id="si-kammi-notes"></span></th>
-              <th class="no-sort" style="width:30px"></th>
+              <th data-sort="notes" onclick="sortBy('kammi','notes')" style="width:120px">📝 توضیحات <span class="sort-ind" id="si-kammi-notes"></span></th>
+              <th class="no-sort" style="width:55px">عملیات</th>
             </tr></thead>
             <tbody></tbody>
             <tfoot><tr class="total-row">
@@ -584,6 +590,9 @@
       <div id="merge" class="section">
         <div class="toolbar">
           <button class="btn btn-excel" onclick="exportExcel('merge')">📥 خروجی اکسل (تجمیع)</button>
+          <span style="font-size:11px; color:var(--muted);">
+            🔗 ردیف‌های ادغام‌شده (بر اساس کد ملی) با رنگ بنفش مشخص شده‌اند
+          </span>
         </div>
         <div class="search-bar">
           <input type="text" id="search-merge" placeholder="🔍 جستجو..."
@@ -599,15 +608,14 @@
               <th data-sort="lastName" onclick="sortBy('merge','lastName')"><b>نام خانوادگی</b> <span class="sort-ind" id="si-merge-lastName"></span></th>
               <th data-sort="nationalId" onclick="sortBy('merge','nationalId')">کد ملی <span class="sort-ind" id="si-merge-nationalId"></span></th>
               <th data-sort="position" onclick="sortBy('merge','position')">سمت <span class="sort-ind" id="si-merge-position"></span></th>
-              <th data-sort="rate" onclick="sortBy('merge','rate')">ماخذ <span class="sort-ind" id="si-merge-rate"></span></th>
               <th data-sort="finalHours" onclick="sortBy('merge','finalHours')">ساعت نهایی <span class="sort-ind" id="si-merge-finalHours"></span></th>
               <th data-sort="finalAmount" onclick="sortBy('merge','finalAmount')">مبلغ نهایی <span class="sort-ind" id="si-merge-finalAmount"></span></th>
-              <th data-sort="round" onclick="sortBy('merge','round')">رند <span class="sort-ind" id="si-merge-round"></span></th>
+              <th class="no-sort">جزئیات</th>
               <th data-sort="notes" onclick="sortBy('merge','notes')">📝 توضیحات <span class="sort-ind" id="si-merge-notes"></span></th>
             </tr></thead>
             <tbody></tbody>
             <tfoot><tr class="total-row">
-              <td colspan="7">جمع کل</td>
+              <td colspan="6">جمع کل</td>
               <td id="sum-merge-hrs">0</td><td id="sum-merge-amt">0</td><td></td><td></td>
             </tr></tfoot>
           </table>
@@ -633,10 +641,16 @@
             <div class="stat-value" id="st-total-amt">0 <span class="stat-unit">ریال</span></div></div>
           <div class="stat-card orange"><div class="stat-label">🧮 جمع کل ساعت نهایی</div>
             <div class="stat-value" id="st-total-hrs">0 <span class="stat-unit">ساعت</span></div></div>
-          <div class="stat-card purple"><div class="stat-label">👥 نفرات کیفی</div>
+          <div class="stat-card purple"><div class="stat-label">👥 نفرات کیفی (ردیف)</div>
             <div class="stat-value" id="st-k-count">0</div></div>
-          <div class="stat-card purple"><div class="stat-label">👥 نفرات کمی</div>
+          <div class="stat-card purple"><div class="stat-label">👥 نفرات کمی (ردیف)</div>
             <div class="stat-value" id="st-km-count">0</div></div>
+          <div class="stat-card" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);border-right-color:#9333ea;">
+            <div class="stat-label">🔗 افراد یکتا (بر اساس کد ملی)</div>
+            <div class="stat-value" id="st-unique-count">0</div></div>
+          <div class="stat-card" style="background:linear-gradient(135deg,#f5f3ff,#ede9fe);border-right-color:#7c3aed;">
+            <div class="stat-label">✨ افراد با هر دو نوع (کیفی + کمی)</div>
+            <div class="stat-value" id="st-both-count">0</div></div>
           <div class="stat-card"><div class="stat-label">📊 میانگین ماخذ کیفی</div>
             <div class="stat-value" id="st-k-avg">0 <span class="stat-unit">ریال</span></div></div>
           <div class="stat-card"><div class="stat-label">📊 میانگین ماخذ کمی</div>
@@ -793,16 +807,15 @@ const COLUMNS = {
   merge: [
     {key:'row', label:'#'},{key:'type', label:'نوع'},{key:'firstName', label:'نام'},
     {key:'lastName', label:'نام خانوادگی'},{key:'nationalId', label:'کد ملی'},
-    {key:'position', label:'سمت'},{key:'rate', label:'ماخذ'},
-    {key:'finalHours', label:'ساعت نهایی'},{key:'finalAmount', label:'مبلغ نهایی'},
-    {key:'round', label:'رند'},{key:'notes', label:'توضیحات'},
+    {key:'position', label:'سمت'},{key:'finalHours', label:'ساعت نهایی'},
+    {key:'finalAmount', label:'مبلغ نهایی'},{key:'notes', label:'توضیحات'},
   ]
 };
 
 const DEFAULT_COLS = {
   kayfi: ['row','type','firstName','lastName','nationalId','position','rate','desiredAmount','finalHours','finalAmount','notes'],
   kammi: ['row','type','firstName','lastName','nationalId','position','rate','finalHours','finalAmount','notes'],
-  merge: ['row','type','firstName','lastName','nationalId','position','rate','finalHours','finalAmount','round','notes']
+  merge: ['row','type','firstName','lastName','nationalId','position','finalHours','finalAmount','notes']
 };
 
 const state = {
@@ -884,6 +897,103 @@ function isEmptyRow(rec, type){
   return c.finalAmount === 0 && c.finalHours === 0;
 }
 
+// ============ ادغام بر اساس کد ملی ============
+// ساخت لیست تجمیع‌شده: هر کد ملی یک ردیف (اگر هم کیفی و هم کمی داشته باشد)
+function getMergedList(){
+  const map = new Map();  // nationalId → {kayfi: [], kammi: []}
+  const noIdList = [];    // ردیف‌های بدون کد ملی جدا
+
+  const addToMap = (rec, type) => {
+    const nid = (rec.nationalId || '').trim();
+    if(!nid){ noIdList.push({rec, type}); return; }
+    if(!map.has(nid)) map.set(nid, {kayfi: [], kammi: []});
+    map.get(nid)[type].push(rec);
+  };
+  state.kayfi.forEach(r => addToMap(r, 'kayfi'));
+  state.kammi.forEach(r => addToMap(r, 'kammi'));
+
+  const merged = [];
+  map.forEach((group, nid) => {
+    const kayfiRows = group.kayfi;
+    const kammiRows = group.kammi;
+    const allRows = [...kayfiRows.map(r => ({rec: r, type: 'kayfi'})), ...kammiRows.map(r => ({rec: r, type: 'kammi'}))];
+    const hasKayfi = kayfiRows.length > 0;
+    const hasKammi = kammiRows.length > 0;
+
+    let sumHrs = 0, sumAmt = 0, sumRawAmt = 0, sumFinalHrs = 0;
+    const notes = [];
+    let firstRec = allRows[0].rec;
+
+    allRows.forEach(({rec, type}) => {
+      const c = computeRow(rec, type);
+      sumHrs += c.finalHours;
+      sumAmt += c.finalAmount;
+      sumRawAmt += c.desiredAmount;
+      sumFinalHrs += c.finalHours;
+      if(rec.notes && rec.notes.trim()) notes.push(rec.notes.trim());
+    });
+
+    // نوع: 'both' | 'kayfi' | 'kammi'
+    const typeLabel = hasKayfi && hasKammi ? 'both' : (hasKayfi ? 'kayfi' : 'kammi');
+
+    merged.push({
+      nationalId: nid,
+      type: typeLabel,
+      hasKayfi, hasKammi,
+      firstName: firstRec.firstName || '',
+      lastName: firstRec.lastName || '',
+      position: firstRec.position || '',
+      finalHours: sumFinalHrs,
+      finalAmount: sumAmt,
+      rawAmount: sumRawAmt,
+      notes: notes.join(' | '),
+      kayfiRows, kammiRows,
+      // برای ادغام‌نشده‌ها
+      singleRec: (allRows.length === 1) ? firstRec : null,
+      singleType: (allRows.length === 1) ? allRows[0].type : null,
+      rowCount: allRows.length
+    });
+  });
+
+  // ردیف‌های بدون کد ملی
+  noIdList.forEach(({rec, type}) => {
+    const c = computeRow(rec, type);
+    merged.push({
+      nationalId: '',
+      type: type,
+      hasKayfi: type === 'kayfi',
+      hasKammi: type === 'kammi',
+      firstName: rec.firstName || '',
+      lastName: rec.lastName || '',
+      position: rec.position || '',
+      finalHours: c.finalHours,
+      finalAmount: c.finalAmount,
+      rawAmount: c.desiredAmount,
+      notes: rec.notes || '',
+      kayfiRows: type === 'kayfi' ? [rec] : [],
+      kammiRows: type === 'kammi' ? [rec] : [],
+      singleRec: rec,
+      singleType: type,
+      rowCount: 1
+    });
+  });
+
+  return merged;
+}
+
+// آمار افراد یکتا و هر دو نوع
+function getUniqueStats(){
+  const set = new Set();
+  const kayfiIds = new Set();
+  const kammiIds = new Set();
+  state.kayfi.forEach(r => { const n = (r.nationalId || '').trim(); if(n){ set.add(n); kayfiIds.add(n); } });
+  state.kammi.forEach(r => { const n = (r.nationalId || '').trim(); if(n){ set.add(n); kammiIds.add(n); } });
+  let both = 0;
+  kayfiIds.forEach(n => { if(kammiIds.has(n)) both++; });
+  return { unique: set.size, both };
+}
+
+// ============ LOCK ============
 function tryUnlock(){
   const inp = document.getElementById('lock-pass');
   const err = document.getElementById('lock-err');
@@ -925,7 +1035,7 @@ function showTab(id){
   document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.querySelector(`.nav-item[data-tab="${id}"]`).classList.add('active');
-  const titles = {kayfi:'🟦 لیست کیفی', kammi:'🟩 لیست کمی', merge:'🟨 لیست تجمیع', stats:'🟥 آمار کلی'};
+  const titles = {kayfi:'🟦 لیست کیفی', kammi:'🟩 لیست کمی', merge:'🟨 لیست تجمیع (ادغام‌شده)', stats:'🟥 آمار کلی'};
   document.getElementById('page-title').textContent = titles[id] || '';
   if(id === 'merge') renderMerge();
   if(id === 'stats') renderStats();
@@ -947,7 +1057,7 @@ function sortBy(type, field){
 function updateSortIndicators(type){
   const s = state.sort[type];
   const fields = type === 'merge'
-    ? ['type','firstName','lastName','nationalId','position','rate','finalHours','finalAmount','round','notes']
+    ? ['type','firstName','lastName','nationalId','position','finalHours','finalAmount','notes']
     : (type === 'kayfi'
       ? ['type','firstName','lastName','nationalId','position','rate','desiredAmount','rawHours','round','finalHours','finalAmount','diff','notes']
       : ['type','firstName','lastName','nationalId','position','rate','rawHours','round','finalHours','finalAmount','diff','notes']);
@@ -965,6 +1075,19 @@ function updateSortIndicators(type){
   }
 }
 function getSortValue(rec, type, field){
+  if(type === 'merge'){
+    switch(field){
+      case 'type': return rec.type === 'both' ? 'کیفی+کمی' : (rec.type === 'kayfi' ? 'کیفی' : 'کمی');
+      case 'firstName': return (rec.firstName || '').trim();
+      case 'lastName': return (rec.lastName || '').trim();
+      case 'nationalId': return (rec.nationalId || '').trim();
+      case 'position': return (rec.position || '').trim();
+      case 'finalHours': return rec.finalHours;
+      case 'finalAmount': return rec.finalAmount;
+      case 'notes': return (rec.notes || '').trim();
+      default: return '';
+    }
+  }
   const c = computeRow(rec, type);
   switch(field){
     case 'type': return type === 'kayfi' ? 'کیفی' : 'کمی';
@@ -1002,6 +1125,10 @@ function onSearch(type, val){
 }
 function matchesSearch(rec, q, type){
   if(!q) return true;
+  if(type === 'merge'){
+    const hay = [rec.firstName, rec.lastName, rec.nationalId, rec.position, rec.notes].join(' ').toLowerCase();
+    return hay.includes(q);
+  }
   const c = computeRow(rec, type);
   const hay = [
     rec.firstName, rec.lastName, fullName(rec), rec.nationalId, rec.position,
@@ -1012,6 +1139,7 @@ function matchesSearch(rec, q, type){
   return hay.includes(q);
 }
 
+// ============ BULK ============
 function isRowEligible(rec, type, filterType, threshold){
   const c = computeRow(rec, type);
   if(filterType === 'all') return true;
@@ -1020,14 +1148,12 @@ function isRowEligible(rec, type, filterType, threshold){
   if(filterType === 'below') return c.finalHours < threshold && c.finalHours > 0;
   return false;
 }
-
 function getEligibleRows(type){
   const filterEl = document.getElementById(`bulk-filter-${type}`);
   const filterType = filterEl.value;
   const threshold = num(document.getElementById(`bulk-threshold-${type}`).value);
   return state[type].filter(r => isRowEligible(r, type, filterType, threshold));
 }
-
 function updateBulkPreview(type){
   if(!state[type]) return;
   const filterEl = document.getElementById(`bulk-filter-${type}`);
@@ -1035,7 +1161,6 @@ function updateBulkPreview(type){
   if(!filterEl || !thresholdField) return;
   const filterType = filterEl.value;
   thresholdField.style.display = (filterType === 'above' || filterType === 'below') ? 'flex' : 'none';
-
   const eligible = getEligibleRows(type);
   const previewEl = document.getElementById(`bulk-preview-${type}`);
   if(previewEl){
@@ -1049,31 +1174,23 @@ function updateBulkPreview(type){
     }
   }
 }
-
 function applyBulk(type, mode){
   const filterType = document.getElementById(`bulk-filter-${type}`).value;
   const threshold = num(document.getElementById(`bulk-threshold-${type}`).value);
   const target = document.getElementById(`bulk-target-${type}`).value;
   const amountEl = document.getElementById(`bulk-amount-${type}`);
   const amount = num(amountEl.value);
-
   if(amount <= 0){ toast('❌ مقدار باید بزرگ‌تر از صفر باشد'); amountEl.focus(); return; }
   if(state[type].length === 0){ toast('❌ ردیفی وجود ندارد'); return; }
-
   const eligible = state[type].filter(r => isRowEligible(r, type, filterType, threshold));
   if(eligible.length === 0){ toast('⚠ هیچ ردیفی با شرایط انتخابی وجود ندارد'); return; }
-
   state.lastBulkSnapshot[type] = state[type].map(r => ({...r}));
-
   const delta = mode === 'add' ? amount : -amount;
-  let changedCount = 0;
-  let zeroedCount = 0;
+  let changedCount = 0, zeroedCount = 0;
   const eligibleIds = new Set(eligible.map(r => r.id));
-
   state[type].forEach(r => {
     if(!eligibleIds.has(r.id)) return;
     const rate = num(r.rate);
-
     if(target === 'value'){
       const oldVal = num(r.value);
       const newVal = oldVal + delta;
@@ -1097,27 +1214,20 @@ function applyBulk(type, mode){
       if(c.desiredAmount !== newAmount) changedCount++;
     }
   });
-
   save();
   renderTable(type);
   renderStats();
   updateNavCounts();
   updateBulkPreview(type);
   document.getElementById(`btn-undo-${type}`).classList.add('show');
-
   const sign = mode === 'add' ? '+' : '−';
-  const targetLabel = target === 'value' ? 'مقدار ورودی' :
-                      target === 'hours' ? 'ساعت' : 'مبلغ';
-  const filterLabel = filterType === 'all' ? 'همه' :
-                      filterType === 'hasValue' ? 'دارای مقدار' :
-                      filterType === 'above' ? `بالای ${threshold} ساعت` :
-                      `زیر ${threshold} ساعت`;
+  const targetLabel = target === 'value' ? 'مقدار ورودی' : target === 'hours' ? 'ساعت' : 'مبلغ';
+  const filterLabel = filterType === 'all' ? 'همه' : filterType === 'hasValue' ? 'دارای مقدار' : filterType === 'above' ? `بالای ${threshold} ساعت` : `زیر ${threshold} ساعت`;
   let msg = `✅ ${sign}${fmt(amount)} به ${targetLabel} — ${changedCount} از ${eligible.length} ردیف (${filterLabel})`;
   if(zeroedCount > 0) msg += ` | ⚠ ${zeroedCount} ردیف صفر شد`;
   toast(msg);
   amountEl.value = '';
 }
-
 function undoBulk(type){
   const snap = state.lastBulkSnapshot[type];
   if(!snap){ toast('❌ چیزی برای بازگشت نیست'); return; }
@@ -1133,6 +1243,7 @@ function undoBulk(type){
   toast('↺ تغییر گروهی بازگردانده شد');
 }
 
+// ============ ROW OPS ============
 function addRow(type){
   const rec = {
     id: 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
@@ -1193,6 +1304,60 @@ function changeType(fromType, id, newType){
   toast(`✅ به لیست ${newType==='kayfi'?'کیفی':'کمی'} منتقل شد`);
 }
 
+// ============ دکمه کپی به بخش دیگر ============
+function copyToOther(type, id){
+  const rec = state[type].find(r => r.id === id);
+  if(!rec){ toast('❌ ردیف پیدا نشد'); return; }
+  const otherType = type === 'kayfi' ? 'kammi' : 'kayfi';
+  const otherLabel = otherType === 'kayfi' ? 'کیفی' : 'کمی';
+
+  if(!rec.nationalId || !rec.nationalId.trim()){
+    if(!confirm('⚠ این ردیف کد ملی ندارد. برای ادغام در تجمیع، کد ملی لازم است. ادامه می‌دهید؟')) return;
+  }
+
+  // بررسی وجود تکراری
+  const exists = state[otherType].find(r => {
+    if(rec.nationalId && r.nationalId) return r.nationalId === rec.nationalId;
+    return (r.firstName === rec.firstName && r.lastName === rec.lastName && r.firstName);
+  });
+  if(exists){
+    if(!confirm(`⚠ این شخص (${fullName(rec) || rec.nationalId}) قبلاً در لیست ${otherLabel} وجود دارد. نسخه جدید اضافه شود؟`)) return;
+  }
+
+  const rate = num(rec.rate);
+  let newValue;
+  if(otherType === 'kayfi'){
+    // مقصد کیفی: مقدار = مبلغ = ساعت × ماخذ
+    const hours = num(rec.value);
+    newValue = String(Math.round(hours * rate));
+  } else {
+    // مقصد کمی: مقدار = ساعت = مبلغ / ماخذ
+    const amount = num(rec.value);
+    newValue = rate > 0 ? String(Math.round((amount/rate)*100)/100) : '';
+  }
+
+  const newRec = {
+    id: 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
+    firstName: rec.firstName || '',
+    lastName: rec.lastName || '',
+    nationalId: rec.nationalId || '',
+    position: rec.position || '',
+    rate: rec.rate || '',
+    value: newValue,
+    round: rec.round || 'none',
+    notes: rec.notes || ''
+  };
+  state[otherType].push(newRec);
+  save();
+  renderTable(otherType);
+  updateNavCounts();
+  updateBulkPreview(otherType);
+  toast(`✅ نسخه‌ای در ${otherLabel} ساخته شد — حالا مقدارش را ویرایش کنید`);
+  // رفتن به تب دیگر
+  setTimeout(() => showTab(otherType), 300);
+}
+
+// ============ RENDER TABLE ============
 function renderTable(type){
   const tbody = document.querySelector(`#tbl-${type} tbody`);
   const focusInfo = captureFocus();
@@ -1221,15 +1386,25 @@ function renderTable(type){
     }</td></tr>`;
   }
 
+  // بررسی اینکه آیا این ردیف در بخش دیگر هم وجود دارد (برای نشانگر)
+  const otherType = type === 'kayfi' ? 'kammi' : 'kayfi';
+  const otherIds = new Set(state[otherType].map(r => (r.nationalId||'').trim()).filter(x => x));
+
   rows.forEach((r) => {
     const c = computeRow(r, type);
     const realIdx = all.indexOf(r) + 1;
+    const isAlsoInOther = r.nationalId && otherIds.has(r.nationalId.trim());
     let diffHtml = '';
     if(Math.abs(c.diff) < 0.5) diffHtml = `<span class="diff zero">۰</span>`;
     else if(c.diff > 0) diffHtml = `<span class="diff pos">+${fmt(c.diff)}</span>`;
     else diffHtml = `<span class="diff neg">${fmt(c.diff)}</span>`;
     const roundClass = c.mode === 'up' ? 'up' : c.mode === 'down' ? 'down' : 'none';
     const tr = document.createElement('tr');
+    if(isAlsoInOther) tr.className = 'merged-row';
+
+    const copyTitle = `کپی به ${otherType === 'kayfi' ? 'کیفی' : 'کمی'}`;
+    const copyIcon = isAlsoInOther ? '🔗' : '📋';
+
     if(type === 'kayfi'){
       tr.innerHTML = `
         <td>${realIdx}</td>
@@ -1253,7 +1428,10 @@ function renderTable(type){
         <td><div class="calc final" data-finalamt-id="${r.id}">${fmt(c.finalAmount)}</div></td>
         <td><div data-diff-id="${r.id}">${diffHtml}</div></td>
         <td><input class="notes" data-field="notes" data-id="${r.id}" value="${escAttr(r.notes)}" placeholder="توضیح..." oninput="updateField('${type}','${r.id}','notes',this.value)"></td>
-        <td><button class="del-row" onclick="deleteRow('${type}','${r.id}')" title="حذف">✕</button></td>
+        <td>
+          <button class="copy-row" onclick="copyToOther('${type}','${r.id}')" title="${copyTitle}">${copyIcon}</button>
+          <button class="del-row" onclick="deleteRow('${type}','${r.id}')" title="حذف">✕</button>
+        </td>
       `;
     } else {
       tr.innerHTML = `
@@ -1277,7 +1455,10 @@ function renderTable(type){
         <td><div class="calc final" data-finalamt-id="${r.id}">${fmt(c.finalAmount)}</div></td>
         <td><div data-diff-id="${r.id}">${diffHtml}</div></td>
         <td><input class="notes" data-field="notes" data-id="${r.id}" value="${escAttr(r.notes)}" placeholder="توضیح..." oninput="updateField('${type}','${r.id}','notes',this.value)"></td>
-        <td><button class="del-row" onclick="deleteRow('${type}','${r.id}')" title="حذف">✕</button></td>
+        <td>
+          <button class="copy-row" onclick="copyToOther('${type}','${r.id}')" title="${copyTitle}">${copyIcon}</button>
+          <button class="del-row" onclick="deleteRow('${type}','${r.id}')" title="حذف">✕</button>
+        </td>
       `;
     }
     tbody.appendChild(tr);
@@ -1336,7 +1517,7 @@ function updateTotals(type){
 function updateNavCounts(){
   document.getElementById('nav-count-kayfi').textContent = state.kayfi.length;
   document.getElementById('nav-count-kammi').textContent = state.kammi.length;
-  document.getElementById('nav-count-merge').textContent = state.kayfi.length + state.kammi.length;
+  document.getElementById('nav-count-merge').textContent = getMergedList().length;
 }
 
 function escAttr(s){
@@ -1349,52 +1530,81 @@ function clearAll(type){
   toast('✅ پاک شد');
 }
 
+// ============ MERGE (ادغام‌شده) ============
 function renderMerge(){
   const tbody = document.querySelector('#tbl-merge tbody');
   const q = state.search.merge;
   tbody.innerHTML = '';
   let sumHrs = 0, sumAmt = 0, shown = 0;
-  const totalAll = state.kayfi.length + state.kammi.length;
-  let all = [];
-  state.kayfi.forEach(r => all.push({rec: r, type: 'kayfi'}));
-  state.kammi.forEach(r => all.push({rec: r, type: 'kammi'}));
-  all = all.filter(item => matchesSearch(item.rec, q, item.type));
+  let all = getMergedList();
+
+  // فیلتر
+  if(q){
+    all = all.filter(item => {
+      const hay = [item.firstName, item.lastName, item.nationalId, item.position, item.notes].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  // مرتب‌سازی
   const s = state.sort.merge;
   if(s.field && s.dir){
-    all = [...all].sort((a, b) => {
-      const va = getSortValue(a.rec, a.type, s.field);
-      const vb = getSortValue(b.rec, b.type, s.field);
+    all.sort((a, b) => {
+      const va = getSortValue(a, 'merge', s.field);
+      const vb = getSortValue(b, 'merge', s.field);
       let cmp = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb), 'fa');
       return s.dir === 'asc' ? cmp : -cmp;
     });
   }
-  state.kayfi.forEach(r => { const c = computeRow(r, 'kayfi'); sumHrs += c.finalHours; sumAmt += c.finalAmount; });
-  state.kammi.forEach(r => { const c = computeRow(r, 'kammi'); sumHrs += c.finalHours; sumAmt += c.finalAmount; });
-  all.forEach((item, displayIdx) => {
-    const r = item.rec, type = item.type;
-    const c = computeRow(r, type);
+
+  // جمع کل (روی همه، نه فیلترشده)
+  getMergedList().forEach(item => { sumHrs += item.finalHours; sumAmt += item.finalAmount; });
+
+  const totalAll = getMergedList().length;
+  const infoEl = document.getElementById('info-merge');
+  if(infoEl) infoEl.textContent = q ? `${all.length} از ${totalAll} ردیف` : `${totalAll} ردیف`;
+
+  if(all.length === 0){
+    tbody.innerHTML = `<tr><td colspan="10" class="empty">${q ? 'نتیجه‌ای یافت نشد' : 'هنوز داده‌ای نیست'}</td></tr>`;
+  }
+
+  all.forEach((item, idx) => {
     shown++;
-    const badge = type==='kayfi'?'badge-k':'badge-km';
-    const roundLabel = c.mode==='up'?'<span class="badge badge-up">⬆ بالا</span>':
-                       c.mode==='down'?'<span class="badge badge-down">⬇ پایین</span>':
-                       '<span class="badge badge-none">⊘</span>';
-    tbody.innerHTML += `<tr>
-      <td>${displayIdx+1}</td>
-      <td><span class="badge ${badge}">${type==='kayfi'?'کیفی':'کمی'}</span></td>
-      <td>${escAttr(r.firstName||'-')}</td>
-      <td><b>${escAttr(r.lastName||'-')}</b></td>
-      <td class="num">${r.nationalId||'-'}</td>
-      <td>${escAttr(r.position||'-')}</td><td class="num">${fmt(c.rate)}</td>
-      <td class="num">${fmt(c.finalHours)}</td><td class="num">${fmt(c.finalAmount)}</td>
-      <td>${roundLabel}</td>
-      <td style="text-align:right;font-size:11px;">${escAttr(r.notes||'-')}</td>
+    let typeBadge;
+    if(item.type === 'both') typeBadge = `<span class="badge badge-both">🔗 کیفی + کمی</span>`;
+    else if(item.type === 'kayfi') typeBadge = `<span class="badge badge-k">کیفی</span>`;
+    else typeBadge = `<span class="badge badge-km">کمی</span>`;
+
+    let details = '';
+    if(item.hasKayfi && item.hasKammi){
+      const kHrs = item.kayfiRows.reduce((s, r) => s + computeRow(r, 'kayfi').finalHours, 0);
+      const kAmt = item.kayfiRows.reduce((s, r) => s + computeRow(r, 'kayfi').finalAmount, 0);
+      const kmHrs = item.kammiRows.reduce((s, r) => s + computeRow(r, 'kammi').finalHours, 0);
+      const kmAmt = item.kammiRows.reduce((s, r) => s + computeRow(r, 'kammi').finalAmount, 0);
+      details = `<span style="font-size:10px; color:#64748b;">
+        <span style="color:#b45309">کیفی:</span> ${fmt(kHrs)}س / ${fmt(kAmt)}ر
+        <br>
+        <span style="color:#1d4ed8">کمی:</span> ${fmt(kmHrs)}س / ${fmt(kmAmt)}ر
+      </span>`;
+    } else {
+      details = `<span style="font-size:10px; color:#94a3b8;">—</span>`;
+    }
+
+    const trClass = item.type === 'both' ? 'merged-row' : '';
+    tbody.innerHTML += `<tr class="${trClass}">
+      <td>${idx+1}</td>
+      <td>${typeBadge}</td>
+      <td>${escAttr(item.firstName||'-')}</td>
+      <td><b>${escAttr(item.lastName||'-')}</b></td>
+      <td class="num">${item.nationalId||'-'}</td>
+      <td>${escAttr(item.position||'-')}</td>
+      <td class="num"><b>${fmt(item.finalHours)}</b></td>
+      <td class="num"><b>${fmt(item.finalAmount)}</b></td>
+      <td>${details}</td>
+      <td style="text-align:right;font-size:11px;">${escAttr(item.notes||'-')}</td>
     </tr>`;
   });
-  if(shown === 0){
-    tbody.innerHTML = `<tr><td colspan="11" class="empty">${q ? 'نتیجه‌ای یافت نشد' : 'هنوز داده‌ای نیست'}</td></tr>`;
-  }
-  const infoEl = document.getElementById('info-merge');
-  if(infoEl) infoEl.textContent = q ? `${shown} از ${totalAll} ردیف` : `${totalAll} ردیف`;
+
   document.getElementById('sum-merge-hrs').textContent = fmt(sumHrs);
   document.getElementById('sum-merge-amt').textContent = fmt(sumAmt);
 }
@@ -1414,6 +1624,7 @@ function renderStats(){
     if(c.rate>0){ kmRateSum += c.rate; kmRateCount++; }
   });
   const totalAmt = kFinal + kmAmt, totalHrs = kHrs + kmHrs;
+  const uniqueStats = getUniqueStats();
   document.getElementById('st-k-amt').innerHTML = fmt(kAmt) + ' <span class="stat-unit">ریال</span>';
   document.getElementById('st-k-final').innerHTML = fmt(kFinal) + ' <span class="stat-unit">ریال</span>';
   document.getElementById('st-k-hrs').innerHTML = fmt(kHrs) + ' <span class="stat-unit">ساعت</span>';
@@ -1424,6 +1635,8 @@ function renderStats(){
   document.getElementById('st-total-hrs').innerHTML = fmt(totalHrs) + ' <span class="stat-unit">ساعت</span>';
   document.getElementById('st-k-count').textContent = state.kayfi.length;
   document.getElementById('st-km-count').textContent = state.kammi.length;
+  document.getElementById('st-unique-count').textContent = uniqueStats.unique;
+  document.getElementById('st-both-count').textContent = uniqueStats.both;
   document.getElementById('st-k-avg').innerHTML = fmt(kRateCount ? kRateSum/kRateCount : 0) + ' <span class="stat-unit">ریال</span>';
   document.getElementById('st-km-avg').innerHTML = fmt(kmRateCount ? kmRateSum/kmRateCount : 0) + ' <span class="stat-unit">ریال</span>';
 }
@@ -1566,17 +1779,19 @@ function buildSheetData(type){
     });
     data.push(['','','','','','جمع کل', Math.round(sRaw*100)/100, '', sFinH, sFinA, sDiff, '']);
   } else if(type === 'merge'){
-    data.push(['#','نوع','نام','نام خانوادگی','کد ملی','سمت','ماخذ','ساعت نهایی','مبلغ نهایی','رند','توضیحات']);
+    data.push(['#','نوع','نام','نام خانوادگی','کد ملی','سمت','ساعت کیفی','مبلغ کیفی','ساعت کمی','مبلغ کمی','جمع ساعت','جمع مبلغ','توضیحات']);
     let idx=0, sH=0, sA=0;
-    const push = (r, tp) => {
-      const c = computeRow(r, tp);
-      sH += c.finalHours; sA += c.finalAmount; idx++;
-      data.push([idx, tp==='kayfi'?'کیفی':'کمی', r.firstName||'', r.lastName||'', r.nationalId||'', r.position||'',
-                 c.rate, c.finalHours, c.finalAmount, roundLabel(c.mode), r.notes||'']);
-    };
-    state.kayfi.forEach(r => push(r, 'kayfi'));
-    state.kammi.forEach(r => push(r, 'kammi'));
-    data.push(['','','','','','جمع کل', '', sH, sA, '', '']);
+    getMergedList().forEach(item => {
+      const kH = item.kayfiRows.reduce((s, r) => s + computeRow(r, 'kayfi').finalHours, 0);
+      const kA = item.kayfiRows.reduce((s, r) => s + computeRow(r, 'kayfi').finalAmount, 0);
+      const kmH = item.kammiRows.reduce((s, r) => s + computeRow(r, 'kammi').finalHours, 0);
+      const kmA = item.kammiRows.reduce((s, r) => s + computeRow(r, 'kammi').finalAmount, 0);
+      sH += item.finalHours; sA += item.finalAmount; idx++;
+      const typeLabel = item.type === 'both' ? 'کیفی + کمی' : (item.type === 'kayfi' ? 'کیفی' : 'کمی');
+      data.push([idx, typeLabel, item.firstName||'', item.lastName||'', item.nationalId||'', item.position||'',
+                 kH || '', kA || '', kmH || '', kmA || '', item.finalHours, item.finalAmount, item.notes||'']);
+    });
+    data.push(['','','','','','جمع کل', '', '', '', '', sH, sA, '']);
   }
   return data;
 }
@@ -1592,6 +1807,7 @@ function buildStatsData(){
     const c = computeRow(r, 'kammi');
     kmAmt += c.finalAmount; kmHrs += c.finalHours;
   });
+  const uniqueStats = getUniqueStats();
   return [
     ['عنوان','مقدار'],
     ['جمع مبلغ دلخواه کیفی (قبل از رند)', kAmt],
@@ -1602,9 +1818,10 @@ function buildStatsData(){
     ['جمع ساعت نهایی کمی', kmHrs],
     ['جمع کل مبلغ نهایی (پرداختی)', kFinal + kmAmt],
     ['جمع کل ساعت نهایی', kHrs + kmHrs],
-    ['تعداد نفرات کیفی', state.kayfi.length],
-    ['تعداد نفرات کمی', state.kammi.length],
-    ['تعداد کل نفرات', state.kayfi.length + state.kammi.length],
+    ['تعداد ردیف‌های کیفی', state.kayfi.length],
+    ['تعداد ردیف‌های کمی', state.kammi.length],
+    ['تعداد افراد یکتا (کد ملی)', uniqueStats.unique],
+    ['افراد با هر دو نوع (کیفی + کمی)', uniqueStats.both],
   ];
 }
 
@@ -1752,9 +1969,9 @@ function doPrint(){
     const tbl = buildPrintTable('kammi');
     if(tbl) bodyHtml += `<h3>🟩 لیست کمی</h3>` + tbl;
   }
-  if(showMerge && (state.kayfi.length || state.kammi.length)){
+  if(showMerge){
     const tbl = buildMergePrintTable();
-    if(tbl) bodyHtml += `<h3>🟨 لیست تجمیع</h3>` + tbl;
+    if(tbl) bodyHtml += `<h3>🟨 لیست تجمیع (ادغام‌شده)</h3>` + tbl;
   }
   if(showStats){
     bodyHtml += `<h3>🟥 آمار کلی</h3>` + buildStatsPrintTable();
@@ -1841,47 +2058,33 @@ function buildMergePrintTable(){
   const cols = state.printCols.merge || [];
   const colDefs = COLUMNS.merge.filter(c => cols.includes(c.key));
   if(colDefs.length === 0) return '';
-  let all = [];
-  state.kayfi.forEach(r => all.push({rec: r, type: 'kayfi'}));
-  state.kammi.forEach(r => all.push({rec: r, type: 'kammi'}));
-  const beforeCount = all.length;
-  all = all.filter(item => shouldPrintRow(item.rec, item.type));
-  const skipped = beforeCount - all.length;
+  let list = getMergedList();
+  if(state.skipZero) list = list.filter(item => item.finalHours > 0 || item.finalAmount > 0);
   const s = state.sort.merge;
   if(s.field && s.dir){
-    all.sort((a, b) => {
-      const va = getSortValue(a.rec, a.type, s.field);
-      const vb = getSortValue(b.rec, b.type, s.field);
+    list.sort((a, b) => {
+      const va = getSortValue(a, 'merge', s.field);
+      const vb = getSortValue(b, 'merge', s.field);
       let cmp = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb), 'fa');
       return s.dir === 'asc' ? cmp : -cmp;
     });
   }
-  if(all.length === 0){
-    if(skipped > 0) return `<p style="text-align:center;color:#999;font-size:10px;padding:10px;">(${skipped} ردیف بدون اضافه‌کار حذف شد)</p>`;
-    return '';
-  }
+  if(list.length === 0) return '';
   let sH=0, sA=0;
-  all.forEach(item => {
-    const c = computeRow(item.rec, item.type);
-    sH += c.finalHours; sA += c.finalAmount;
-  });
+  list.forEach(item => { sH += item.finalHours; sA += item.finalAmount; });
   const headerRow = colDefs.map(col => `<th>${escapeHtml(col.label)}</th>`).join('');
-  const bodyRows = all.map((item, i) => {
-    const r = item.rec, tp = item.type;
-    const c = computeRow(r, tp);
+  const bodyRows = list.map((item, i) => {
     return '<tr>' + colDefs.map(col => {
       switch(col.key){
         case 'row': return `<td>${i+1}</td>`;
-        case 'type': return `<td>${tp==='kayfi'?'کیفی':'کمی'}</td>`;
-        case 'firstName': return `<td>${escapeHtml(r.firstName||'-')}</td>`;
-        case 'lastName': return `<td><b>${escapeHtml(r.lastName||'-')}</b></td>`;
-        case 'nationalId': return `<td>${r.nationalId||'-'}</td>`;
-        case 'position': return `<td>${escapeHtml(r.position||'-')}</td>`;
-        case 'rate': return `<td>${fmt(c.rate)}</td>`;
-        case 'finalHours': return `<td>${fmt(c.finalHours)}</td>`;
-        case 'finalAmount': return `<td>${fmt(c.finalAmount)}</td>`;
-        case 'round': return `<td>${c.mode==='up'?'⬆ بالا':c.mode==='down'?'⬇ پایین':'⊘'}</td>`;
-        case 'notes': return `<td class="notes-cell">${escapeHtml(r.notes||'')}</td>`;
+        case 'type': return `<td>${item.type==='both'?'کیفی+کمی':(item.type==='kayfi'?'کیفی':'کمی')}</td>`;
+        case 'firstName': return `<td>${escapeHtml(item.firstName||'-')}</td>`;
+        case 'lastName': return `<td><b>${escapeHtml(item.lastName||'-')}</b></td>`;
+        case 'nationalId': return `<td>${item.nationalId||'-'}</td>`;
+        case 'position': return `<td>${escapeHtml(item.position||'-')}</td>`;
+        case 'finalHours': return `<td>${fmt(item.finalHours)}</td>`;
+        case 'finalAmount': return `<td>${fmt(item.finalAmount)}</td>`;
+        case 'notes': return `<td class="notes-cell">${escapeHtml(item.notes||'')}</td>`;
         default: return '<td></td>';
       }
     }).join('') + '</tr>';
@@ -1893,12 +2096,11 @@ function buildMergePrintTable(){
       default: return '<td></td>';
     }
   }).join('');
-  let note = skipped > 0 ? `<p style="font-size:9px;color:#666;margin:2px 0 6px;">⚠ ${skipped} ردیف بدون اضافه‌کار حذف شد</p>` : '';
   return `<table>
     <thead><tr>${headerRow}</tr></thead>
     <tbody>${bodyRows}</tbody>
     <tfoot><tr class="total-row">${totalRowCells}</tr></tfoot>
-  </table>${note}`;
+  </table>`;
 }
 function buildStatsPrintTable(){
   let kAmt=0, kFinal=0, kHrs=0, kDiff=0;
@@ -1911,6 +2113,7 @@ function buildStatsPrintTable(){
     const c = computeRow(r, 'kammi');
     kmAmt += c.finalAmount; kmHrs += c.finalHours;
   });
+  const uniqueStats = getUniqueStats();
   const rows = [
     ['جمع مبلغ دلخواه کیفی (قبل از رند)', fmt(kAmt)+' ریال'],
     ['جمع مبلغ نهایی کیفی (پرداختی)', fmt(kFinal)+' ریال'],
@@ -1920,9 +2123,10 @@ function buildStatsPrintTable(){
     ['جمع ساعت نهایی کمی', fmt(kmHrs)+' ساعت'],
     ['جمع کل مبلغ نهایی (پرداختی)', fmt(kFinal+kmAmt)+' ریال'],
     ['جمع کل ساعت نهایی', fmt(kHrs+kmHrs)+' ساعت'],
-    ['تعداد نفرات کیفی', state.kayfi.length],
-    ['تعداد نفرات کمی', state.kammi.length],
-    ['تعداد کل نفرات', state.kayfi.length + state.kammi.length],
+    ['تعداد ردیف‌های کیفی', state.kayfi.length],
+    ['تعداد ردیف‌های کمی', state.kammi.length],
+    ['تعداد افراد یکتا (کد ملی)', uniqueStats.unique],
+    ['افراد با هر دو نوع (کیفی + کمی)', uniqueStats.both],
   ];
   return `<table>
     <thead><tr><th>عنوان</th><th>مقدار</th></tr></thead>
